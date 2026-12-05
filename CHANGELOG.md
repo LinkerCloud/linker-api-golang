@@ -70,11 +70,12 @@ Behaviour
 - Request field names the server ignored: `deliveryPointId`, `billingVatId`, `paymentTransactionId`, item `productExternalId`, supplier item `productExternalId`/`variantExternalId`.
 - `OrderReturns.Create` uses the server's snake_case field names (it always failed with 400) and gains `ClientOrderNumber`.
 - `Shipments.GetLabels` without a parcel id no longer sends a trailing slash.
+- `Webhooks.Trigger` documented upper-case actions (`FULFILLED`, …), which the server accepts and ignores; the actions are lower case, now available as `WebhookFulfilled`, `WebhookCancelled`, `WebhookDeleted` and `WebhookUpdated`.
 - Responses that failed to decode: orders and supplier orders with a status history, `MarkPicked`, tracking-number calls, supplier-order create/update/get/list, `Shipments.Create`, transitions (including `[]` for an order without a workflow), packing.
 - `SupplierOrders.Get`/`List`: `created_at`, `updated_at`, `exported_to_wms`, `return_number` and `order_number` were always empty.
 
 ### Added
 
-- `IsReportPending`, `IsReportFailed`, `WithInsecureHTTP`, `models.Bool`, `models.JSONObject`, `models.Number`, `models.StringOrNumber`, `models.SupplierOrderConfirmation`, `models.SupplierOrderConfirmationItem`, `models.DeliveryDocument`, `models.DeliveryDocumentItem`, `models.ContainerItem`, `models.PackingContainerTag`, `models.PickedItem`.
+- `IsReportPending`, `IsReportFailed`, `WithInsecureHTTP`, `WebhookFulfilled`/`WebhookCancelled`/`WebhookDeleted`/`WebhookUpdated`, `models.Bool`, `models.JSONObject`, `models.Number`, `models.StringOrNumber`, `models.SupplierOrderConfirmation`, `models.SupplierOrderConfirmationItem`, `models.DeliveryDocument`, `models.DeliveryDocumentItem`, `models.ContainerItem`, `models.PackingContainerTag`, `models.PickedItem`.
 - `User-Agent: linker-api-golang[/<version>]` on every request.
 - CI (gofmt, vet, race tests, staticcheck, govulncheck) and server-shaped test fixtures in `models/testdata`.

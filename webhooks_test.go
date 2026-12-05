@@ -11,12 +11,24 @@ import (
 func TestWebhooksService_Trigger(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
-		testutil.AssertPath(t, r, "/public-api/v1/integrationwebhooks/order_created/webhooks/shopify")
+		testutil.AssertPath(t, r, "/public-api/v1/integrationwebhooks/fulfilled/webhooks/shopify")
 		w.WriteHeader(http.StatusOK)
 	})
 
-	if err := c.Webhooks.Trigger(context.Background(), "order_created", "shopify", nil); err != nil {
+	if err := c.Webhooks.Trigger(context.Background(), WebhookFulfilled, "shopify", nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+// The server matches these exact lower-case strings (linker-common
+// WebhookAction constants, PublicApiBundle/Service/WebhookService.php).
+func TestWebhookActionValues(t *testing.T) {
+	for got, want := range map[string]string{
+		WebhookFulfilled: "fulfilled", WebhookCancelled: "cancelled", WebhookDeleted: "deleted", WebhookUpdated: "updated",
+	} {
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
 	}
 }
 
