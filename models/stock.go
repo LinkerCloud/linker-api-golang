@@ -36,6 +36,6 @@ type StockUpdateRequest struct {
 	FulfilmentSite string                    `json:"fulfilmentSite,omitempty"`
 	// PublishStocks asks the server to publish the new stock levels to the
 	// sales channels. Note: as of 2026-12 the server rejects any value with
-	// 500 (server bug PTS-3488); leave it nil until that is fixed.
+	// 500 (a server bug); leave it nil until that is fixed.
 	PublishStocks *bool `json:"publishStocks,omitempty"`
 }

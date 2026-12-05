@@ -207,6 +207,10 @@ When using `WithHTTPClient`, the client inherits the provided client's `Timeout`
 
 The API key is sent only to the scheme and host of the base URL: a redirect to another host, or from https to http, goes out without it. Plain `http://` base URLs are refused unless the host is loopback (`localhost`, `127.0.0.1`, `::1`); pass `linkercloud.WithInsecureHTTP()` to allow them on a trusted network, e.g. an in-cluster service URL.
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md). The library has no tagged release yet, and the interface changed in December 2026 to match what the server actually sends.
+
 ## Examples
 
 See the [`examples/`](examples/) directory:
