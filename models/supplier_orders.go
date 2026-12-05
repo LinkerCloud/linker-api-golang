@@ -1,12 +1,5 @@
 package models
 
-// InternalSupplierOrderState is a Linker Cloud API resource.
-type InternalSupplierOrderState struct {
-	Value string `json:"value,omitempty"`
-	Cache any    `json:"cache,omitempty"`
-	Name  string `json:"name,omitempty"`
-}
-
 // Supplier is a Linker Cloud API resource.
 type Supplier struct {
 	ID         string `json:"id,omitempty"`
@@ -28,54 +21,54 @@ type Supplier struct {
 
 // SupplierOrder is a Linker Cloud API resource.
 type SupplierOrder struct {
-	ID                          string                      `json:"id,omitempty"`
-	UUID                        string                      `json:"uuid,omitempty"`
-	Supplier                    *int64                      `json:"supplier,omitempty"`
-	SupplierID                  string                      `json:"supplier_id,omitempty"`
-	Items                       []*SupplierOrderItem        `json:"items,omitempty"`
-	ExternalID                  string                      `json:"external_id,omitempty"`
-	Number                      string                      `json:"number,omitempty"`
-	DepotID                     *int64                      `json:"depot_id,omitempty"`
-	OrderDate                   string                      `json:"order_date,omitempty"`
-	ExecutionDate               string                      `json:"execution_date,omitempty"`
-	Installment                 *float64                    `json:"installment,omitempty"`
-	Priority                    *int64                      `json:"priority,omitempty"`
-	ClientOrderNumber           string                      `json:"client_order_number,omitempty"`
-	Type                        *int64                      `json:"type,omitempty"`
-	AutoNumber                  *int64                      `json:"auto_number,omitempty"`
-	PriceGross                  *float64                    `json:"price_gross,omitempty"`
-	PriceNet                    *float64                    `json:"price_net,omitempty"`
-	PriceGrossInForeignCurrency *float64                    `json:"price_gross_in_foreign_currency,omitempty"`
-	PriceNetInForeignCurrency   *float64                    `json:"price_net_in_foreign_currency,omitempty"`
-	ExchangeRate                *float64                    `json:"exchange_rate,omitempty"`
-	CurrencySymbol              string                      `json:"currency_symbol,omitempty"`
-	DocumentInForeignCurrency   *bool                       `json:"document_in_foreign_currency,omitempty"`
-	ExchangeRateDate            string                      `json:"exchange_rate_date,omitempty"`
-	OrderStatus                 string                      `json:"order_status,omitempty"`
-	InternalState               *InternalSupplierOrderState `json:"internal_state,omitempty"`
-	Comments                    string                      `json:"comments,omitempty"`
-	Discount                    *float64                    `json:"discount,omitempty"`
-	ExportedToWMS               *bool                       `json:"exported_to_w_m_s,omitempty"`
-	ExportedAt                  string                      `json:"exported_at,omitempty"`
-	SupplierObject              *Supplier                   `json:"supplierObject,omitempty"`
-	IsReturn                    *bool                       `json:"is_return,omitempty"`
-	IsConsistent                *bool                       `json:"is_consistent,omitempty"`
-	ReturnNumber                string                      `json:"returnNumber,omitempty"`
-	OrderNumber                 string                      `json:"orderNumber,omitempty"`
-	StatusHistory               []*StatusHistoryEntry       `json:"status_history,omitempty"`
-	WMSId                       string                      `json:"wms_id,omitempty"`
-	NumberOfParcels             *int64                      `json:"number_of_parcels,omitempty"`
-	NumberOfPallets             *int64                      `json:"number_of_pallets,omitempty"`
-	NumberOfContainers          *int64                      `json:"number_of_containers,omitempty"`
-	CreatedBy                   string                      `json:"created_by,omitempty"`
-	CreatedAt                   string                      `json:"createdAt,omitempty"`
-	UpdatedAt                   string                      `json:"updatedAt,omitempty"`
-	IntegrationClientName       string                      `json:"integration_client_name,omitempty"`
-	RejectionReason             string                      `json:"rejection_reason,omitempty"`
-	IsVerified                  *bool                       `json:"is_verified,omitempty"`
-	CustomProperties            []any                       `json:"custom_properties,omitempty"`
-	AssignedFulfillmentSite     string                      `json:"assigned_fulfillment_site,omitempty"`
-	IsPartial                   *bool                       `json:"is_partial,omitempty"`
+	ID                          string                `json:"id,omitempty"`
+	UUID                        string                `json:"uuid,omitempty"`
+	Supplier                    *int64                `json:"supplier,omitempty"`
+	SupplierID                  string                `json:"supplier_id,omitempty"`
+	Items                       []*SupplierOrderItem  `json:"items,omitempty"`
+	ExternalID                  string                `json:"external_id,omitempty"`
+	Number                      string                `json:"number,omitempty"`
+	DepotID                     *int64                `json:"depot_id,omitempty"`
+	OrderDate                   string                `json:"order_date,omitempty"`
+	ExecutionDate               string                `json:"execution_date,omitempty"`
+	Installment                 *float64              `json:"installment,omitempty"`
+	Priority                    *int64                `json:"priority,omitempty"`
+	ClientOrderNumber           string                `json:"client_order_number,omitempty"`
+	Type                        *int64                `json:"type,omitempty"`
+	AutoNumber                  *int64                `json:"auto_number,omitempty"`
+	PriceGross                  *float64              `json:"price_gross,omitempty"`
+	PriceNet                    *float64              `json:"price_net,omitempty"`
+	PriceGrossInForeignCurrency *float64              `json:"price_gross_in_foreign_currency,omitempty"`
+	PriceNetInForeignCurrency   *float64              `json:"price_net_in_foreign_currency,omitempty"`
+	ExchangeRate                *float64              `json:"exchange_rate,omitempty"`
+	CurrencySymbol              string                `json:"currency_symbol,omitempty"`
+	DocumentInForeignCurrency   *bool                 `json:"document_in_foreign_currency,omitempty"`
+	ExchangeRateDate            string                `json:"exchange_rate_date,omitempty"`
+	OrderStatus                 string                `json:"order_status,omitempty"`
+	InternalState               string                `json:"internal_state,omitempty"`
+	Comments                    string                `json:"comments,omitempty"`
+	Discount                    *float64              `json:"discount,omitempty"`
+	ExportedToWMS               *bool                 `json:"exported_to_w_m_s,omitempty"`
+	ExportedAt                  string                `json:"exported_at,omitempty"`
+	SupplierObject              *Supplier             `json:"supplierObject,omitempty"`
+	IsReturn                    *bool                 `json:"is_return,omitempty"`
+	IsConsistent                *bool                 `json:"is_consistent,omitempty"`
+	ReturnNumber                string                `json:"returnNumber,omitempty"`
+	OrderNumber                 string                `json:"orderNumber,omitempty"`
+	StatusHistory               []*StatusHistoryEntry `json:"status_history,omitempty"`
+	WMSId                       string                `json:"wms_id,omitempty"`
+	NumberOfParcels             *int64                `json:"number_of_parcels,omitempty"`
+	NumberOfPallets             *int64                `json:"number_of_pallets,omitempty"`
+	NumberOfContainers          *int64                `json:"number_of_containers,omitempty"`
+	CreatedBy                   string                `json:"created_by,omitempty"`
+	CreatedAt                   string                `json:"createdAt,omitempty"`
+	UpdatedAt                   string                `json:"updatedAt,omitempty"`
+	IntegrationClientName       string                `json:"integration_client_name,omitempty"`
+	RejectionReason             string                `json:"rejection_reason,omitempty"`
+	IsVerified                  *bool                 `json:"is_verified,omitempty"`
+	CustomProperties            []any                 `json:"custom_properties,omitempty"`
+	AssignedFulfillmentSite     string                `json:"assigned_fulfillment_site,omitempty"`
+	IsPartial                   *bool                 `json:"is_partial,omitempty"`
 }
 
 // SupplierOrderItem is a Linker Cloud API resource.
@@ -83,7 +76,7 @@ type SupplierOrderItem struct {
 	ID                          string         `json:"id,omitempty"`
 	Order                       *SupplierOrder `json:"order,omitempty"`
 	ExternalID                  string         `json:"external_id,omitempty"`
-	ProductExternalID           *int64         `json:"product_external_id,omitempty"`
+	ProductExternalID           string         `json:"product_external_id,omitempty"`
 	VariantExternalID           string         `json:"variant_external_id,omitempty"`
 	SKU                         string         `json:"sku,omitempty"`
 	EAN                         string         `json:"ean,omitempty"`
@@ -181,7 +174,7 @@ type SupplierOrderType struct {
 	// Order comments
 	Comments string `json:"comments,omitempty"`
 	// Linker Supplier ID if existing
-	Supplier       int64         `json:"supplier"`
+	Supplier       int64         `json:"supplier,omitempty"`
 	SupplierObject *SupplierType `json:"supplierObject"`
 	// Is Inbound Order based on return?
 	IsReturn *bool `json:"isReturn,omitempty"`
@@ -227,4 +220,65 @@ type SupplierType struct {
 	Street string `json:"street,omitempty"`
 	// Country code
 	Country string `json:"country"`
+}
+
+// SupplierOrderConfirmation is the request body of
+// POST /public-api/v1/supplierorders/confirms ([SupplierOrdersService.Confirm]).
+type SupplierOrderConfirmation struct {
+	// OrderNumber is the Linker number of the supplier order (required).
+	OrderNumber string `json:"orderNumber"`
+	// MultiDeliveryDocuments allows another delivery document for a supplier
+	// order that already has one.
+	MultiDeliveryDocuments bool `json:"multiDeliveryDocuments,omitempty"`
+	// Items are the received items.
+	Items []SupplierOrderConfirmationItem `json:"items,omitempty"`
+}
+
+// SupplierOrderConfirmationItem is one received item in a
+// [SupplierOrderConfirmation].
+type SupplierOrderConfirmationItem struct {
+	SKU              string   `json:"sku"`
+	QuantityReceived float64  `json:"quantityReceived"`
+	QuantityDamaged  float64  `json:"quantityDamaged,omitempty"`
+	QuantityShipped  float64  `json:"quantityShipped,omitempty"`
+	LotNumber        string   `json:"lotNumber,omitempty"`
+	SerialNumbers    []string `json:"serialNumbers,omitempty"`
+	// ExpirationDate of the lot, as the WMS expects it (passed through).
+	ExpirationDate string `json:"expirationDate,omitempty"`
+}
+
+// DeliveryDocument is a delivery document (goods received note) for a
+// supplier order, as returned by [SupplierOrdersService.Confirm].
+type DeliveryDocument struct {
+	ID             string                  `json:"id,omitempty"`
+	RequestID      string                  `json:"request_id,omitempty"`
+	DocumentID     string                  `json:"document_id,omitempty"`
+	ShipFromID     *int64                  `json:"ship_from_id,omitempty"`
+	ShipToID       *int64                  `json:"ship_to_id,omitempty"`
+	DepotID        *int64                  `json:"depot_id,omitempty"`
+	FulfilmentSite string                  `json:"fulfilment_site,omitempty"`
+	Items          []*DeliveryDocumentItem `json:"items,omitempty"`
+	CreatedAt      string                  `json:"created_at,omitempty"`
+	UpdatedAt      string                  `json:"updated_at,omitempty"`
+}
+
+// DeliveryDocumentItem is one item of a [DeliveryDocument].
+type DeliveryDocumentItem struct {
+	SKU                 string   `json:"sku,omitempty"`
+	Quantity            *float64 `json:"quantity,omitempty"`
+	ShippedQuantity     *float64 `json:"shipped_quantity,omitempty"`
+	DamagedQuantity     *float64 `json:"damaged_quantity,omitempty"`
+	Unit                string   `json:"unit,omitempty"`
+	ShippedUnit         string   `json:"shipped_unit,omitempty"`
+	PurchaseDocument    string   `json:"purchase_document,omitempty"`
+	DocumentReference   string   `json:"document_reference,omitempty"`
+	Note                string   `json:"note,omitempty"`
+	Price               *float64 `json:"price,omitempty"`
+	Barcode             string   `json:"barcode,omitempty"`
+	Surplus             *float64 `json:"surplus,omitempty"`
+	Currency            string   `json:"currency,omitempty"`
+	BatchNumber         string   `json:"batch_number,omitempty"`
+	ReceivedBatchNumber string   `json:"received_batch_number,omitempty"`
+	ExpiryDate          string   `json:"expiry_date,omitempty"`
+	SerialNumbers       []string `json:"serial_numbers,omitempty"`
 }

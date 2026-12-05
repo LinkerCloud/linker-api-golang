@@ -1,0 +1,25 @@
+{
+  "id": "000000000000000000000101",
+  "uuid": "00000000-0000-4000-8000-000000000101",
+  "supplier_id": "000000000000000000000201",
+  "items": [
+    {"external_id": "POS-1", "sku": "SKU-A", "ean": "0000000000001", "ordered": 60, "description": "Synthetic item", "weight": 13, "width": 0, "length": 0, "depth": 0.5, "converter": 1.5, "single_box_quantity": 0, "is_expirable": false, "has_batch_number": false, "is_bio": false, "is_food": true, "is_insert": false, "is_fragile": false, "product_external_id": "P-900", "custom_properties": []}
+  ],
+  "number": "0000101/TEST/26",
+  "depot_id": 1,
+  "order_date": "2026-09-29T12:15:11+02:00",
+  "execution_date": "2026-09-30T15:18:29+02:00",
+  "client_order_number": "SYN-IN-1",
+  "order_status": "V",
+  "internal_state": "PROCESSING",
+  "priority": 2,
+  "installment": 1.5,
+  "comments": "synthetic",
+  "supplierObject": {"id": "000000000000000000000201", "code": "0", "name": "Synthetic Supplier", "country": "PL", "depot_id": 1},
+  "status_history": [{"time": 1793024643.10513, "status": "V"}],
+  "created_by": "API 1",
+  "createdAt": "2026-10-26T15:24:02+01:00",
+  "updatedAt": "2026-10-26T15:24:02+01:00",
+  "custom_properties": [],
+  "is_partial": false
+}

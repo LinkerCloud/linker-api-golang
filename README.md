@@ -247,7 +247,6 @@ Model types in the [`models/`](models/) package were generated from the Linker C
 
 These calls still do not match what the server sends or accepts. Fixing them changes Go types, so they are pending:
 
-- `SupplierOrders`: responses do not decode (`internal_state` is a string; `Create`/`Update` return an entity that does not fit `SupplierOrderType`), and `Confirm` always fails (it needs `orderNumber` and delivery-document items).
 - `Packing.GetContainers` and `GetMaterials` return empty structs (the server returns a list envelope).
 - `Shipments.Create` fails to decode a successful response (`packages` are objects).
 - `Orders.MarkPicked`: `PickedContainers` must be a list of containers, each a list of items, on the server; the client sends a flat list.

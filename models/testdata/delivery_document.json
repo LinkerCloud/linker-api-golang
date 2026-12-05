@@ -1,0 +1,8 @@
+{
+  "request_id": "0000101/TEST/26-000000000000000000000101",
+  "document_id": "0000101/TEST/26",
+  "depot_id": 1,
+  "items": [
+    {"sku": "SKU-A", "quantity": 58, "damaged_quantity": 2, "shipped_quantity": 60, "purchase_document": "0000101/TEST/26", "document_reference": "0000101/TEST/26", "batch_number": "LOT-1", "received_batch_number": "LOT-1", "expiry_date": "2027-12-31", "serial_numbers": []}
+  ]
+}

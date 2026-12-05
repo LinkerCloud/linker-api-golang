@@ -48,39 +48,73 @@ func TestSupplierOrdersService_Get(t *testing.T) {
 }
 
 func TestSupplierOrdersService_Create(t *testing.T) {
-	req := models.SupplierOrderType{ClientOrderNumber: "ext-1"}
-	want := models.SupplierOrderType{ClientOrderNumber: "ext-1"}
-
+	body := readFixture(t, "supplier_order_entity.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
 		testutil.AssertPath(t, r, "/public-api/v1/supplierorders")
-		testutil.RespondJSON(t, w, http.StatusCreated, want)
+		w.WriteHeader(http.StatusCreated)
+		w.Write(body)
 	})
 
-	got, err := c.SupplierOrders.Create(context.Background(), req)
+	// The server returns the saved entity: booleans, numbers and a string
+	// internal_state that the old SupplierOrderType result could not decode.
+	got, err := c.SupplierOrders.Create(context.Background(), models.SupplierOrderType{ClientOrderNumber: "SYN-IN-1"})
 	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+		t.Fatalf("Create: %v", err)
 	}
-	if got.ClientOrderNumber != want.ClientOrderNumber {
-		t.Errorf("ClientOrderNumber: got %q, want %q", got.ClientOrderNumber, want.ClientOrderNumber)
+	if got.ID != "000000000000000000000101" || got.ClientOrderNumber != "SYN-IN-1" || got.InternalState != "PROCESSING" ||
+		got.Priority == nil || *got.Priority != 2 || len(got.Items) != 1 || got.Items[0].ProductExternalID != "P-900" ||
+		len(got.StatusHistory) != 1 || got.SupplierObject == nil {
+		t.Errorf("decoded supplier order: %+v", got)
+	}
+}
+
+func TestSupplierOrdersService_Get_serverShape(t *testing.T) {
+	body := readFixture(t, "supplier_order_get.json")
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write(body)
+	})
+	got, err := c.SupplierOrders.Get(context.Background(), "000000000000000000000101")
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if got.InternalState != "OPEN" || len(got.StatusHistory) != 2 || got.StatusHistory[1].Time != 1793024643 || len(got.Items) != 1 {
+		t.Errorf("decoded supplier order: %+v", got)
 	}
 }
 
 func TestSupplierOrdersService_Confirm(t *testing.T) {
-	req := models.SupplierOrderType{ClientOrderNumber: "conf-1"}
-
+	body := readFixture(t, "delivery_document.json")
+	var sent map[string]any
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
 		testutil.AssertPath(t, r, "/public-api/v1/supplierorders/confirms")
-		testutil.RespondJSON(t, w, http.StatusCreated, req)
+		testutil.DecodeBody(t, r, &sent)
+		w.WriteHeader(http.StatusCreated)
+		w.Write(body)
 	})
 
-	got, err := c.SupplierOrders.Confirm(context.Background(), req)
+	got, err := c.SupplierOrders.Confirm(context.Background(), models.SupplierOrderConfirmation{
+		OrderNumber: "0000101/TEST/26",
+		Items: []models.SupplierOrderConfirmationItem{
+			{SKU: "SKU-A", QuantityReceived: 58, QuantityDamaged: 2, LotNumber: "LOT-1", ExpirationDate: "2027-12-31"},
+		},
+	})
 	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+		t.Fatalf("Confirm: %v", err)
 	}
-	if got.ClientOrderNumber != req.ClientOrderNumber {
-		t.Errorf("ClientOrderNumber: got %q, want %q", got.ClientOrderNumber, req.ClientOrderNumber)
+	// The server requires orderNumber and reads these item keys.
+	if sent["orderNumber"] != "0000101/TEST/26" {
+		t.Errorf("orderNumber not sent: %v", sent)
+	}
+	item := sent["items"].([]any)[0].(map[string]any)
+	for _, k := range []string{"sku", "quantityReceived", "quantityDamaged", "lotNumber", "expirationDate"} {
+		if _, ok := item[k]; !ok {
+			t.Errorf("item key %s not sent: %v", k, item)
+		}
+	}
+	if got.DocumentID != "0000101/TEST/26" || len(got.Items) != 1 || got.Items[0].Quantity == nil || *got.Items[0].Quantity != 58 {
+		t.Errorf("decoded delivery document: %+v", got)
 	}
 }
 

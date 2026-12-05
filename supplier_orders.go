@@ -50,18 +50,18 @@ func (s *SupplierOrdersService) Get(ctx context.Context, id string) (*models.Sup
 	return &result, nil
 }
 
-// Create creates a new inbound (supplier) order.
-func (s *SupplierOrdersService) Create(ctx context.Context, req models.SupplierOrderType) (*models.SupplierOrderType, error) {
-	var result models.SupplierOrderType
+// Create creates a new inbound (supplier) order and returns it.
+func (s *SupplierOrdersService) Create(ctx context.Context, req models.SupplierOrderType) (*models.SupplierOrder, error) {
+	var result models.SupplierOrder
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/supplierorders", nil, req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil
 }
 
-// Update replaces an existing supplier order identified by id.
-func (s *SupplierOrdersService) Update(ctx context.Context, id string, req models.SupplierOrderType) (*models.SupplierOrderType, error) {
-	var result models.SupplierOrderType
+// Update replaces an existing supplier order identified by id and returns it.
+func (s *SupplierOrdersService) Update(ctx context.Context, id string, req models.SupplierOrderType) (*models.SupplierOrder, error) {
+	var result models.SupplierOrder
 	path := fmt.Sprintf("/public-api/v1/supplierorders/%s", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {
 		return nil, err
@@ -69,10 +69,12 @@ func (s *SupplierOrdersService) Update(ctx context.Context, id string, req model
 	return &result, nil
 }
 
-// Confirm creates a new inbound confirmation document for the given supplier
-// order.
-func (s *SupplierOrdersService) Confirm(ctx context.Context, req models.SupplierOrderType) (*models.SupplierOrderType, error) {
-	var result models.SupplierOrderType
+// Confirm records the receipt of a supplier order: it creates a delivery
+// document (goods received note) for the supplier order whose number is
+// req.OrderNumber, with the received quantities in req.Items. The server
+// imports the document asynchronously and returns it as queued.
+func (s *SupplierOrdersService) Confirm(ctx context.Context, req models.SupplierOrderConfirmation) (*models.DeliveryDocument, error) {
+	var result models.DeliveryDocument
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/supplierorders/confirms", nil, req, &result); err != nil {
 		return nil, err
 	}

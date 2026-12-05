@@ -1,0 +1,16 @@
+{
+  "id": "000000000000000000000101",
+  "number": "0000101/TEST/26",
+  "external_id": "",
+  "client_order_number": "SYN-IN-1",
+  "order_date": "2026-09-29T12:15:11+02:00",
+  "installment": 1.5,
+  "priority": 2,
+  "type": 0,
+  "internal_state": "OPEN",
+  "is_return": false,
+  "is_consistent": true,
+  "supplier_id": "000000000000000000000201",
+  "status_history": [{"time": 1716800000, "status": "N"}, {"time": 1793024643.5, "status": "V"}],
+  "items": [{"external_id": "POS-1", "sku": "SKU-A", "is_expirable": false, "is_bio": false, "price_gross": 10.5, "product_external_id": "P-900"}]
+}
