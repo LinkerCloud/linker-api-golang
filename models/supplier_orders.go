@@ -173,9 +173,9 @@ type SupplierOrderType struct {
 	Priority      string `json:"priority,omitempty"`
 	AutoNumber    string `json:"autoNumber,omitempty"`
 	// Order total gross price
-	PriceGross *Money `json:"priceGross"`
+	PriceGross string `json:"priceGross,omitempty"`
 	// Order total net price
-	PriceNet *Money `json:"priceNet"`
+	PriceNet string `json:"priceNet,omitempty"`
 	// Order currency specified as ISO 4217, eg. USD, EUR, PLN.
 	CurrencySymbol string `json:"currencySymbol,omitempty"`
 	// Order comments

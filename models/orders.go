@@ -661,14 +661,14 @@ type OrderType struct {
 	DeliveryPointCity string `json:"deliveryPointCity,omitempty"`
 	// Warehouse ID
 	DepotID string `json:"depotId,omitempty"`
-	// Order Cash On Delivery Amount
-	CodAmount *Money `json:"codAmount,omitempty"`
+	// Order Cash On Delivery Amount as a decimal string, e.g. "23.32"
+	CodAmount string `json:"codAmount,omitempty"`
 	// Shipment price
-	ShipmentPrice *Money `json:"shipmentPrice,omitempty"`
+	ShipmentPrice string `json:"shipmentPrice,omitempty"`
 	// Shipment price net
-	ShipmentPriceNet *Money `json:"shipmentPriceNet,omitempty"`
+	ShipmentPriceNet string `json:"shipmentPriceNet,omitempty"`
 	// discount value
-	Discount *Money `json:"discount,omitempty"`
+	Discount string `json:"discount,omitempty"`
 	// Order items
 	Items []*OrderItemType `json:"items,omitempty"`
 	// Order total gross price

@@ -247,7 +247,6 @@ Model types in the [`models/`](models/) package were generated from the Linker C
 
 These calls still do not match what the server sends or accepts. Fixing them changes Go types, so they are pending:
 
-- Money fields of `models.OrderType` and `models.SupplierOrderType` (`CodAmount`, `ShipmentPrice`, `ShipmentPriceNet`, `Discount`, `PriceGross`, `PriceNet`) are sent as `{amount, currency}` objects; the server expects a plain number and rejects the request with 400. Leave them unset.
 - `SupplierOrders`: responses do not decode (`internal_state` is a string; `Create`/`Update` return an entity that does not fit `SupplierOrderType`), and `Confirm` always fails (it needs `orderNumber` and delivery-document items).
 - `Packing.GetContainers` and `GetMaterials` return empty structs (the server returns a list envelope).
 - `Shipments.Create` fails to decode a successful response (`packages` are objects).

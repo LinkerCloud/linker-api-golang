@@ -108,3 +108,21 @@ func TestWire_ProductTypeOmitsUnsetCollections(t *testing.T) {
 	}
 	requireKeys(t, keysOf(t, ProductType{Images: []string{"a.png"}}), "images")
 }
+
+// Money fields are scalar MoneyType fields on the server: an object is
+// rejected with 400 ("expected to be text or number, array given").
+func TestWire_moneyFieldsAreScalars(t *testing.T) {
+	got := keysOf(t, OrderType{CodAmount: "23.32", ShipmentPrice: "4.50", ShipmentPriceNet: "3.66", Discount: "0"})
+	for k, want := range map[string]string{"codAmount": `"23.32"`, "shipmentPrice": `"4.50"`, "shipmentPriceNet": `"3.66"`, "discount": `"0"`} {
+		if string(got[k]) != want {
+			t.Errorf("%s: got %s, want %s", k, got[k], want)
+		}
+	}
+	so := keysOf(t, SupplierOrderType{PriceGross: "100.00", PriceNet: "81.30"})
+	if string(so["priceGross"]) != `"100.00"` || string(so["priceNet"]) != `"81.30"` {
+		t.Errorf("supplier order money: %s %s", so["priceGross"], so["priceNet"])
+	}
+	if _, ok := keysOf(t, SupplierOrderType{})["priceGross"]; ok {
+		t.Error("unset priceGross sent")
+	}
+}
