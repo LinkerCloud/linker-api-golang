@@ -1,0 +1,12 @@
+{
+  "transitions": [
+    {"name": "to_verified", "froms": ["N"], "tos": ["V"], "metadata": []},
+    {"name": "to_cancelled", "froms": ["N", "V"], "tos": ["A"], "metadata": []}
+  ],
+  "availableTransitions": [
+    {"name": "to_verified", "froms": ["N"], "tos": ["V"]},
+    {"name": "to_cancelled", "froms": ["N", "V"], "tos": ["A"]}
+  ],
+  "places": {"N": "N", "V": "V", "A": "A"},
+  "initial": "N"
+}

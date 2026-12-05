@@ -1,0 +1,5 @@
+[
+  {"packageId": "PKG-1", "parcelId": "PRC-1", "trackingNumber": "TRK-1", "operatorName": "synthetic", "wmsId": 123456},
+  {"packageId": "PKG-2", "parcelId": "PRC-2", "wmsId": "789"},
+  {"packageId": "PKG-3", "parcelId": "PRC-3"}
+]

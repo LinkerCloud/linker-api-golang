@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -244,5 +245,25 @@ func TestOrderItemType_omitsUnsetCollections(t *testing.T) {
 		if strings.Contains(string(b), `"`+k+`"`) {
 			t.Errorf("item body contains unset %s: %s", k, b)
 		}
+	}
+}
+
+// End to end with a server-shaped body: since 2026-05 the server sends
+// status-history time as a float; Orders.Get used to fail to decode.
+func TestOrdersService_Get_serverShapedOrder(t *testing.T) {
+	body, err := os.ReadFile("models/testdata/order_get.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(body)
+	})
+	o, err := c.Orders.Get(context.Background(), "000000000000000000000001")
+	if err != nil {
+		t.Fatalf("Orders.Get: %v", err)
+	}
+	if o.ClientOrderNumber != "SYN-1" || len(o.StatusHistory) != 3 || o.StatusHistory[1].Time != 1793024643 {
+		t.Errorf("decoded order: %+v", o)
 	}
 }
