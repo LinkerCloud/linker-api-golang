@@ -1,7 +1,8 @@
 // create_order demonstrates how to create a new order.
 //
-// Run with:
+// It creates a real order. Run it against a test instance only:
 //
+//	LINKER_ALLOW_WRITES=1 \
 //	LINKER_BASE_URL=https://api-mycompany.linker.shop \
 //	LINKER_API_KEY=your-api-key \
 //	go run ./examples/create_order
@@ -22,6 +23,10 @@ func main() {
 	apiKey := os.Getenv("LINKER_API_KEY")
 	if baseURL == "" || apiKey == "" {
 		log.Fatal("LINKER_BASE_URL and LINKER_API_KEY environment variables must be set")
+	}
+
+	if os.Getenv("LINKER_ALLOW_WRITES") != "1" {
+		log.Fatal("this example writes real data to the instance; set LINKER_ALLOW_WRITES=1 to run it (use a test instance)")
 	}
 
 	client := linkercloud.New(baseURL, apiKey)

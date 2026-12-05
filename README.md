@@ -59,14 +59,14 @@ labels, err := client.Shipments.GetLabels(ctx, linkercloud.GetLabelsOptions{
 
 | Field | Resource | Key operations |
 |---|---|---|
-| `client.Orders` | Orders | List, Get, Create, Update, Patch, Cancel, ConfirmPicking, UpdatePaymentStatus |
+| `client.Orders` | Orders | List, Get, Create, Update, Patch, Cancel, GetOriginalItems, ConfirmPicking, MarkPicked, UpdatePaymentStatus |
 | `client.OrderReturns` | Order Returns | List, Get, Create, Accept |
 | `client.OrderAttachments` | Order Attachments | Upload, PrintLabels, GetByOrderNumber, GetByID |
 | `client.OrderTransitions` | Order Transitions | GetAvailable, Apply |
 | `client.Packing` | Packing | GetContainers, GetMaterials |
 | `client.Products` | Products | List, Create, Update |
 | `client.Stock` | Stock | List, GenerateReport, GetReport, UpdateProductStocks |
-| `client.Shipments` | Shipments / Deliveries | Create, CreatePackages, UpdateStatuses, CancelPackages, GetLabel |
+| `client.Shipments` | Shipments / Deliveries | Create, CreatePackages, UpdateStatus, CancelPackages, GetLabels |
 | `client.Tracking` | Tracking Numbers | SetTrackingNumber, SetTrackingNumbers |
 | `client.Pickups` | Pickups | Create |
 | `client.SupplierOrders` | Inbound Orders | List, Get, Create, Update, Confirm |
@@ -99,7 +99,15 @@ fmt.Printf("%d of %d orders\n", len(orders.Items), orders.RecordsTotal)
 for _, o := range orders.Items { ... }
 ```
 
-`RecordsTotal` is the total count in the database; `RecordsFiltered` is the count after your filters are applied.
+What the two counts mean depends on the endpoint (server behaviour as of 2026-12):
+
+| Endpoint | `RecordsTotal` | `RecordsFiltered` |
+|---|---|---|
+| Orders, Products | records matching your filters | same as `RecordsTotal` |
+| Supplier orders | all records of your account | records matching your filters |
+| Order returns | number of items **on this page** | same |
+
+To page through order returns, keep requesting until a page comes back with fewer than `Limit` items.
 
 ## Order statuses
 
@@ -195,7 +203,7 @@ client := linkercloud.New(
 )
 ```
 
-When using `WithHTTPClient`, the client inherits the provided client's `Timeout` unless `WithTimeout` is also specified.
+When using `WithHTTPClient`, the client inherits the provided client's `Timeout` unless `WithTimeout` is also specified. A provided client with no timeout (`Timeout: 0`) gets the 30 s default, not an unlimited one. The timeout covers one HTTP attempt; with the single 429 retry and its `Retry-After` wait (capped at 30 s) one call can take up to about 90 s, so pass a context with a deadline if you need a hard limit.
 
 The API key is sent only to the scheme and host of the base URL: a redirect to another host, or from https to http, goes out without it. Plain `http://` base URLs are refused unless the host is loopback (`localhost`, `127.0.0.1`, `::1`); pass `linkercloud.WithInsecureHTTP()` to allow them on a trusted network, e.g. an in-cluster service URL.
 

@@ -27,7 +27,7 @@ func main() {
 
 	ctx := context.Background()
 
-	// List the 10 most-recently updated orders.
+	// List the 10 most recent orders by order date.
 	orders, err := client.Orders.List(ctx, linkercloud.ListOrdersOptions{
 		Limit:   10,
 		SortCol: "order_date",
