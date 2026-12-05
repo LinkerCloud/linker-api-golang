@@ -1,7 +1,7 @@
 {
   "last_id": "DLV-2",
   "packages": [
-    {"id": "DLV-1", "time": 1793024700, "type_name": "courier", "status": "1", "operators_data": [{"package_id": "PKG-1", "extra": []}]},
-    {"id": "DLV-2", "time": 1793024800, "type_name": "courier", "operators_data": [{"package_id": "PKG-2", "extra": {"is_return": false}}]}
+    {"id": "DLV-1", "time": 1793024700, "type_name": "courier", "status": 8, "operators_data": [{"package_id": "PKG-1", "extra": []}]},
+    {"id": "DLV-2", "time": 1793024800, "type_name": "courier", "status": "2", "operators_data": [{"package_id": "PKG-2", "extra": {"is_return": false}}]}
   ]
 }

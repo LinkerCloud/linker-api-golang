@@ -1,5 +1,7 @@
 package models
 
+import "encoding/json"
+
 // Supplier is a Linker Cloud API resource.
 type Supplier struct {
 	ID         string `json:"id,omitempty"`
@@ -26,28 +28,28 @@ type SupplierOrder struct {
 	Supplier                    *int64                `json:"supplier,omitempty"`
 	SupplierID                  string                `json:"supplier_id,omitempty"`
 	Items                       []*SupplierOrderItem  `json:"items,omitempty"`
-	ExternalID                  string                `json:"external_id,omitempty"`
+	ExternalID                  StringOrNumber        `json:"external_id,omitempty"`
 	Number                      string                `json:"number,omitempty"`
 	DepotID                     *int64                `json:"depot_id,omitempty"`
 	OrderDate                   string                `json:"order_date,omitempty"`
 	ExecutionDate               string                `json:"execution_date,omitempty"`
-	Installment                 *float64              `json:"installment,omitempty"`
-	Priority                    *int64                `json:"priority,omitempty"`
+	Installment                 *Number               `json:"installment,omitempty"`
+	Priority                    *Number               `json:"priority,omitempty"`
 	ClientOrderNumber           string                `json:"client_order_number,omitempty"`
-	Type                        *int64                `json:"type,omitempty"`
-	AutoNumber                  *int64                `json:"auto_number,omitempty"`
-	PriceGross                  *float64              `json:"price_gross,omitempty"`
-	PriceNet                    *float64              `json:"price_net,omitempty"`
-	PriceGrossInForeignCurrency *float64              `json:"price_gross_in_foreign_currency,omitempty"`
-	PriceNetInForeignCurrency   *float64              `json:"price_net_in_foreign_currency,omitempty"`
-	ExchangeRate                *float64              `json:"exchange_rate,omitempty"`
+	Type                        *Number               `json:"type,omitempty"`
+	AutoNumber                  *Number               `json:"auto_number,omitempty"`
+	PriceGross                  *Number               `json:"price_gross,omitempty"`
+	PriceNet                    *Number               `json:"price_net,omitempty"`
+	PriceGrossInForeignCurrency *Number               `json:"price_gross_in_foreign_currency,omitempty"`
+	PriceNetInForeignCurrency   *Number               `json:"price_net_in_foreign_currency,omitempty"`
+	ExchangeRate                *Number               `json:"exchange_rate,omitempty"`
 	CurrencySymbol              string                `json:"currency_symbol,omitempty"`
 	DocumentInForeignCurrency   *bool                 `json:"document_in_foreign_currency,omitempty"`
 	ExchangeRateDate            string                `json:"exchange_rate_date,omitempty"`
 	OrderStatus                 string                `json:"order_status,omitempty"`
 	InternalState               string                `json:"internal_state,omitempty"`
 	Comments                    string                `json:"comments,omitempty"`
-	Discount                    *float64              `json:"discount,omitempty"`
+	Discount                    *Number               `json:"discount,omitempty"`
 	ExportedToWMS               *bool                 `json:"exported_to_w_m_s,omitempty"`
 	ExportedAt                  string                `json:"exported_at,omitempty"`
 	SupplierObject              *Supplier             `json:"supplierObject,omitempty"`
@@ -56,10 +58,10 @@ type SupplierOrder struct {
 	ReturnNumber                string                `json:"returnNumber,omitempty"`
 	OrderNumber                 string                `json:"orderNumber,omitempty"`
 	StatusHistory               []*StatusHistoryEntry `json:"status_history,omitempty"`
-	WMSId                       string                `json:"wms_id,omitempty"`
-	NumberOfParcels             *int64                `json:"number_of_parcels,omitempty"`
-	NumberOfPallets             *int64                `json:"number_of_pallets,omitempty"`
-	NumberOfContainers          *int64                `json:"number_of_containers,omitempty"`
+	WMSId                       StringOrNumber        `json:"wms_id,omitempty"`
+	NumberOfParcels             *Number               `json:"number_of_parcels,omitempty"`
+	NumberOfPallets             *Number               `json:"number_of_pallets,omitempty"`
+	NumberOfContainers          *Number               `json:"number_of_containers,omitempty"`
 	CreatedBy                   string                `json:"created_by,omitempty"`
 	CreatedAt                   string                `json:"createdAt,omitempty"`
 	UpdatedAt                   string                `json:"updatedAt,omitempty"`
@@ -75,39 +77,39 @@ type SupplierOrder struct {
 type SupplierOrderItem struct {
 	ID                          string         `json:"id,omitempty"`
 	Order                       *SupplierOrder `json:"order,omitempty"`
-	ExternalID                  string         `json:"external_id,omitempty"`
-	ProductExternalID           string         `json:"product_external_id,omitempty"`
-	VariantExternalID           string         `json:"variant_external_id,omitempty"`
+	ExternalID                  StringOrNumber `json:"external_id,omitempty"`
+	ProductExternalID           StringOrNumber `json:"product_external_id,omitempty"`
+	VariantExternalID           StringOrNumber `json:"variant_external_id,omitempty"`
 	SKU                         string         `json:"sku,omitempty"`
 	EAN                         string         `json:"ean,omitempty"`
 	VATCode                     string         `json:"vat_code,omitempty"`
-	Ordered                     *int64         `json:"ordered,omitempty"`
-	Realized                    *int64         `json:"realized,omitempty"`
-	ToBook                      *int64         `json:"to_book,omitempty"`
-	ToAchieve                   *int64         `json:"to_achieve,omitempty"`
-	PriceGross                  *float64       `json:"price_gross,omitempty"`
-	PriceNet                    *float64       `json:"price_net,omitempty"`
-	PriceGrossInForeignCurrency *float64       `json:"price_gross_in_foreign_currency,omitempty"`
-	PriceNetInForeignCurrency   *float64       `json:"price_net_in_foreign_currency,omitempty"`
-	Converter                   *float64       `json:"converter,omitempty"`
+	Ordered                     *Number        `json:"ordered,omitempty"`
+	Realized                    *Number        `json:"realized,omitempty"`
+	ToBook                      *Number        `json:"to_book,omitempty"`
+	ToAchieve                   *Number        `json:"to_achieve,omitempty"`
+	PriceGross                  *Number        `json:"price_gross,omitempty"`
+	PriceNet                    *Number        `json:"price_net,omitempty"`
+	PriceGrossInForeignCurrency *Number        `json:"price_gross_in_foreign_currency,omitempty"`
+	PriceNetInForeignCurrency   *Number        `json:"price_net_in_foreign_currency,omitempty"`
+	Converter                   *Number        `json:"converter,omitempty"`
 	Unit                        string         `json:"unit,omitempty"`
-	Margin                      *float64       `json:"margin,omitempty"`
+	Margin                      *Number        `json:"margin,omitempty"`
 	Description                 string         `json:"description,omitempty"`
-	Weight                      *float64       `json:"weight,omitempty"`
-	Width                       *float64       `json:"width,omitempty"`
-	Length                      *float64       `json:"length,omitempty"`
-	Depth                       *float64       `json:"depth,omitempty"`
+	Weight                      *Number        `json:"weight,omitempty"`
+	Width                       *Number        `json:"width,omitempty"`
+	Length                      *Number        `json:"length,omitempty"`
+	Depth                       *Number        `json:"depth,omitempty"`
 	Category                    string         `json:"category,omitempty"`
 	CreatedAt                   string         `json:"created_at,omitempty"`
 	UpdatedAt                   string         `json:"updated_at,omitempty"`
 	LotNumber                   string         `json:"lot_number,omitempty"`
 	ExpirationDate              string         `json:"expiration_date,omitempty"`
-	NetPurchasePrice            *float64       `json:"net_purchase_price,omitempty"`
-	GrossPurchasePrice          *float64       `json:"gross_purchase_price,omitempty"`
+	NetPurchasePrice            *Number        `json:"net_purchase_price,omitempty"`
+	GrossPurchasePrice          *Number        `json:"gross_purchase_price,omitempty"`
 	Sources                     any            `json:"sources,omitempty"`
-	ShippedQuantity             *int64         `json:"shipped_quantity,omitempty"`
-	DamagedQuantity             *int64         `json:"damaged_quantity,omitempty"`
-	SingleBoxQuantity           *int64         `json:"single_box_quantity,omitempty"`
+	ShippedQuantity             *Number        `json:"shipped_quantity,omitempty"`
+	DamagedQuantity             *Number        `json:"damaged_quantity,omitempty"`
+	SingleBoxQuantity           *Number        `json:"single_box_quantity,omitempty"`
 	BoxNumber                   string         `json:"box_number,omitempty"`
 	IsExpirable                 *bool          `json:"is_expirable,omitempty"`
 	HasBatchNumber              *bool          `json:"has_batch_number,omitempty"`
@@ -281,4 +283,41 @@ type DeliveryDocumentItem struct {
 	ReceivedBatchNumber string   `json:"received_batch_number,omitempty"`
 	ExpiryDate          string   `json:"expiry_date,omitempty"`
 	SerialNumbers       []string `json:"serial_numbers,omitempty"`
+}
+
+// UnmarshalJSON decodes both shapes the server uses for a supplier order:
+// Create and Update return the serialized entity (createdAt, updatedAt,
+// returnNumber, orderNumber, exported_to_w_m_s), while Get and List return
+// the stored document (created_at, updated_at, return_number, order_number,
+// exported_to_wms).
+func (o *SupplierOrder) UnmarshalJSON(data []byte) error {
+	type plain SupplierOrder
+	var aux struct {
+		plain
+		CreatedAtDoc     string `json:"created_at"`
+		UpdatedAtDoc     string `json:"updated_at"`
+		ReturnNumberDoc  string `json:"return_number"`
+		OrderNumberDoc   string `json:"order_number"`
+		ExportedToWMSDoc *bool  `json:"exported_to_wms"`
+	}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	*o = SupplierOrder(aux.plain)
+	if o.CreatedAt == "" {
+		o.CreatedAt = aux.CreatedAtDoc
+	}
+	if o.UpdatedAt == "" {
+		o.UpdatedAt = aux.UpdatedAtDoc
+	}
+	if o.ReturnNumber == "" {
+		o.ReturnNumber = aux.ReturnNumberDoc
+	}
+	if o.OrderNumber == "" {
+		o.OrderNumber = aux.OrderNumberDoc
+	}
+	if o.ExportedToWMS == nil {
+		o.ExportedToWMS = aux.ExportedToWMSDoc
+	}
+	return nil
 }

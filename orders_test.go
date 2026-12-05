@@ -175,7 +175,8 @@ func TestOrdersService_GetOriginalItems(t *testing.T) {
 
 // Create, Update and Patch return the order in the camelCase shape of Get.
 func TestOrdersService_writeMethodsReturnGetShape(t *testing.T) {
-	body := readFixture(t, "order_get.json")
+	// Same class as GET, but delivery statuses are the raw stored values.
+	body := readFixture(t, "order_write.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusCreated)
 		w.Write(body)
@@ -193,6 +194,9 @@ func TestOrdersService_writeMethodsReturnGetShape(t *testing.T) {
 		if o.ID != "000000000000000000000001" || o.ClientOrderNumber != "SYN-1" {
 			t.Errorf("%s: id/clientOrderNumber not decoded: %+v", name, o)
 		}
+		if len(o.ExternalDeliveryIds) != 1 || o.ExternalDeliveryIds[0].Status != "8" {
+			t.Errorf("%s: numeric delivery status not decoded: %+v", name, o.ExternalDeliveryIds)
+		}
 	}
 }
 
@@ -207,8 +211,12 @@ func TestOrdersService_MarkPicked_entityShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("MarkPicked: %v", err)
 	}
-	if o.ExternalID != "EXT-SYN-1" || o.InternalState != "PROCESSING" || o.Status != "NEW" || o.ClientOrderNumber != "SYN-1" {
+	if o.ID != "000000000000000000000001" || o.UUID != "00000000-0000-4000-8000-000000000001" ||
+		o.ExternalID != "EXT-SYN-1" || o.InternalState != "PROCESSING" || o.Status != "NEW" || o.ClientOrderNumber != "SYN-1" {
 		t.Errorf("decoded entity: %+v", o)
+	}
+	if len(o.ExternalDeliveryIds) != 2 || o.ExternalDeliveryIds[0].Status != "8" || o.ExternalDeliveryIds[1].Status != "CREATED" {
+		t.Errorf("delivery statuses: %+v", o.ExternalDeliveryIds)
 	}
 }
 

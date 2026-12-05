@@ -96,3 +96,51 @@ func TestJSONObject(t *testing.T) {
 		t.Error("non-empty array: want error")
 	}
 }
+
+func TestNumber(t *testing.T) {
+	type doc struct {
+		N *Number `json:"n"`
+	}
+	for in, want := range map[string]float64{
+		`{"n":2}`: 2, `{"n":1.5}`: 1.5, `{"n":"2"}`: 2, `{"n":"8,20"}`: 8.2, `{"n":" 3.5 "}`: 3.5, `{"n":""}`: 0,
+	} {
+		var d doc
+		if err := json.Unmarshal([]byte(in), &d); err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		if d.N == nil || float64(*d.N) != want {
+			t.Errorf("%s: got %v, want %v", in, d.N, want)
+		}
+	}
+	var d doc
+	if err := json.Unmarshal([]byte(`{"n":null}`), &d); err != nil || d.N != nil {
+		t.Errorf("null: %v %v", d.N, err)
+	}
+	for _, in := range []string{`{"n":"abc"}`, `{"n":true}`, `{"n":{}}`} {
+		if err := json.Unmarshal([]byte(in), &d); err == nil {
+			t.Errorf("%s: expected an error", in)
+		}
+	}
+	if b, _ := json.Marshal(doc{N: func() *Number { n := Number(2.5); return &n }()}); string(b) != `{"n":2.5}` {
+		t.Errorf("marshal: %s", b)
+	}
+}
+
+func TestStringOrNumber(t *testing.T) {
+	type doc struct {
+		S StringOrNumber `json:"s"`
+	}
+	for in, want := range map[string]StringOrNumber{
+		`{"s":8}`: "8", `{"s":"2"}`: "2", `{"s":"CREATED"}`: "CREATED", `{"s":1.5}`: "1.5", `{"s":null}`: "",
+	} {
+		var d doc
+		if err := json.Unmarshal([]byte(in), &d); err != nil || d.S != want {
+			t.Errorf("%s: got %q (%v), want %q", in, d.S, err, want)
+		}
+	}
+	var d doc
+	if err := json.Unmarshal([]byte(`{"s":true}`), &d); err == nil {
+		t.Error("bool: expected an error")
+	}
+}

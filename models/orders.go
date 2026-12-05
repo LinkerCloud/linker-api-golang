@@ -244,15 +244,12 @@ type Order struct {
 	CustomProperties any `json:"custom_properties,omitempty"`
 }
 
-// Order2 is the response type for POST, PUT, and PATCH operations on
-// /public-api/v1/orders. Field names use snake_case JSON tags matching
-// the V1 write response format. The Linker API returns different JSON
-// naming conventions for read vs write operations.
-// See [Order] for the camelCase variant returned by read operations.
 // Order2 is the snake_case order entity. The server returns it from
 // OrdersService.MarkPicked and the tracking-number endpoints; the other
 // order endpoints use [Order].
 type Order2 struct {
+	ID                    string   `json:"id,omitempty"`
+	UUID                  string   `json:"uuid,omitempty"`
 	ExternalID            string   `json:"external_id,omitempty"`
 	TagID                 string   `json:"tag_id,omitempty"`
 	AdditionalOrderNumber string   `json:"additional_order_number,omitempty"`
@@ -583,7 +580,6 @@ type OrderItemType struct {
 	BatchNumbers     []*UnstructuredType `json:"batch_numbers,omitempty"`
 }
 
-// OrderMaterial is a Linker Cloud API resource.
 // OrderMaterial is a packing material used for an order, as returned by
 // PackingService.GetMaterials.
 type OrderMaterial struct {
@@ -778,7 +774,6 @@ type MarkPickedRequest struct {
 	PickedContainers []PickedContainer `json:"pickedContainers,omitempty"`
 }
 
-// PickedContainer is a single picked item within a [MarkPickedRequest].
 // PickedContainer is one picked container: the list of items picked into it.
 type PickedContainer []PickedItem
 
@@ -834,7 +829,11 @@ type ExternalDeliveryID struct {
 	Time          int64            `json:"time,omitempty"`
 	TypeName      string           `json:"type_name,omitempty"`
 	OperatorsData []*OperatorsData `json:"operators_data,omitempty"`
-	Status        string           `json:"status,omitempty"`
+	// Status is the package status. Orders.Get and List send its name
+	// ("SENT", "DELIVERED", …); every other endpoint sends the stored raw
+	// value, which may be a bit-flag number (8), a numeric string ("2") or
+	// a name ("CREATED").
+	Status StringOrNumber `json:"status,omitempty"`
 }
 
 // TrackingNumberRequest is the request body for setting a single tracking number

@@ -14,7 +14,7 @@
       "id": "DLV-1",
       "time": 1793024700,
       "type_name": "courier",
-      "status": "1",
+      "status": "UNKNOWN",
       "operators_data": [
         {"package_id": "PKG-1", "parcel_id": "PRC-1", "name": "synthetic", "extra": {"pickupDate": "2026-12-01", "is_return": false}},
         {"package_id": "PKG-2", "extra": []}

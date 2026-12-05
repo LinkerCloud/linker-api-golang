@@ -15,19 +15,22 @@ Orders
 - `models.StatusHistoryEntry.Time` is a `float64` (Unix seconds with fraction). Use `At()` for a `time.Time`.
 - `models.OrderTransitionsResponse.AvailableTransitions` is `[]*models.OrderTransitionItem`.
 - `models.OperatorsData.Extra` is a `models.JSONObject`.
+- `models.ExternalDeliveryID.Status` is a `models.StringOrNumber`: endpoints other than `Orders.Get`/`List` return the stored raw status, which can be a number.
+- `models.Order2` gains `ID` and `UUID`.
 
 Supplier orders
 - `SupplierOrders.Create` and `Update` return `*models.SupplierOrder` (were `*models.SupplierOrderType`).
 - `SupplierOrders.Confirm` takes a `models.SupplierOrderConfirmation` and returns `*models.DeliveryDocument`.
 - `models.SupplierOrder.InternalState` is a `string`; `models.InternalSupplierOrderState` is removed.
-- `models.SupplierOrderItem.ProductExternalID` is a `string`.
+- Numeric fields of `models.SupplierOrder` (except `Supplier`, `DepotID`) and of `models.SupplierOrderItem` are `*models.Number`, because `Get` and `List` return stored strings such as `"2"` for orders submitted through the API.
+- `models.SupplierOrder.ExternalID` and `WMSId`, and `models.SupplierOrderItem.ExternalID`, `ProductExternalID` and `VariantExternalID` are `models.StringOrNumber`.
 
 Products, stock, shipments, packing
 - The boolean flags of `models.ProductType` are `*bool` (use `models.Bool`); unset flags are no longer sent as `false`.
 - `models.StockUpdateRequest.PublishStocks` is a `*bool`.
 - `models.CreateShipmentsResponse.Packages` is `[]*models.ExternalDeliveryID`.
 - `models.ParcelType.WMSId` is an `*int64`.
-- `Packing.GetContainers` returns `*Page[models.PackingContainer]` and `Packing.GetMaterials` `*Page[models.OrderMaterial]`; both models use the server's field names.
+- `Packing.GetContainers` returns `*Page[models.PackingContainer]` and `Packing.GetMaterials` `*Page[models.OrderMaterial]`; both models use the server's field names (snake_case, except the camelCase ones of `models.ContainerItem`).
 - `LabelFormat` constants are lower case (`"png"`, `"pdf"`, `"zpl"`).
 
 Behaviour
@@ -46,10 +49,11 @@ Behaviour
 - Request field names the server ignored: `deliveryPointId`, `billingVatId`, `paymentTransactionId`, item `productExternalId`, supplier item `productExternalId`/`variantExternalId`.
 - `OrderReturns.Create` uses the server's snake_case field names (it always failed with 400) and gains `ClientOrderNumber`.
 - `Shipments.GetLabels` without a parcel id no longer sends a trailing slash.
-- Responses that failed to decode: orders and supplier orders with a status history, `MarkPicked`, tracking-number calls, supplier-order create/update/get/list, `Shipments.Create`, transitions, packing.
+- Responses that failed to decode: orders and supplier orders with a status history, `MarkPicked`, tracking-number calls, supplier-order create/update/get/list, `Shipments.Create`, transitions (including `[]` for an order without a workflow), packing.
+- `SupplierOrders.Get`/`List`: `created_at`, `updated_at`, `exported_to_wms`, `return_number` and `order_number` were always empty.
 
 ### Added
 
-- `IsReportPending`, `IsReportFailed`, `WithInsecureHTTP`, `models.Bool`, `models.JSONObject`, `models.SupplierOrderConfirmation`, `models.DeliveryDocument`, `models.ContainerItem`, `models.PackingContainerTag`, `models.PickedItem`.
+- `IsReportPending`, `IsReportFailed`, `WithInsecureHTTP`, `models.Bool`, `models.JSONObject`, `models.Number`, `models.StringOrNumber`, `models.SupplierOrderConfirmation`, `models.SupplierOrderConfirmationItem`, `models.DeliveryDocument`, `models.DeliveryDocumentItem`, `models.ContainerItem`, `models.PackingContainerTag`, `models.PickedItem`.
 - `User-Agent: linker-api-golang[/<version>]` on every request.
 - CI (gofmt, vet, race tests, staticcheck, govulncheck) and server-shaped test fixtures in `models/testdata`.

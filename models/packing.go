@@ -11,9 +11,6 @@ type ContainerProduct struct {
 	Quantity *int64 `json:"quantity,omitempty"`
 }
 
-// PackingContainer represents a packing container from the WMS.
-// Only the most commonly needed fields are mapped; the full server
-// entity has 30+ fields.
 // PackingContainer is a packed container (parcel, box, pallet) of an order,
 // as returned by PackingService.GetContainers.
 type PackingContainer struct {
@@ -56,20 +53,20 @@ type ContainerItem struct {
 	Name                      string   `json:"name,omitempty"`
 	SKU                       string   `json:"sku,omitempty"`
 	Quantity                  *int64   `json:"quantity,omitempty"`
-	OkQuantity                *int64   `json:"ok_quantity,omitempty"`
-	DamagedQuantity           *int64   `json:"damaged_quantity,omitempty"`
-	MissingQuantity           *int64   `json:"missing_quantity,omitempty"`
-	ReorderedQuantity         *int64   `json:"reordered_quantity,omitempty"`
-	ConfirmedQuantity         *int64   `json:"confirmed_quantity,omitempty"`
-	SerialNumbers             []any    `json:"serial_numbers,omitempty"`
-	LotNumber                 string   `json:"lot_number,omitempty"`
-	ExpirationDate            string   `json:"expiration_date,omitempty"`
-	CustomProperties          []any    `json:"custom_properties,omitempty"`
+	OkQuantity                *int64   `json:"okQuantity,omitempty"`
+	DamagedQuantity           *int64   `json:"damagedQuantity,omitempty"`
+	MissingQuantity           *int64   `json:"missingQuantity,omitempty"`
+	ReorderedQuantity         *int64   `json:"reorderedQuantity,omitempty"`
+	ConfirmedQuantity         *int64   `json:"confirmedQuantity,omitempty"`
+	SerialNumbers             []any    `json:"serialNumbers,omitempty"`
+	LotNumber                 string   `json:"lotNumber,omitempty"`
+	ExpirationDate            string   `json:"expirationDate,omitempty"`
+	CustomProperties          []any    `json:"customProperties,omitempty"`
 	Weight                    *float64 `json:"weight,omitempty"`
-	SingleItemWeight          *float64 `json:"single_item_weight,omitempty"`
+	SingleItemWeight          *float64 `json:"singleItemWeight,omitempty"`
 	Invoiced                  *bool    `json:"invoiced,omitempty"`
-	ProcessedInExternalSystem *bool    `json:"processed_in_external_system,omitempty"`
-	IsPromotionalItem         *bool    `json:"is_promotional_item,omitempty"`
+	ProcessedInExternalSystem *bool    `json:"processedInExternalSystem,omitempty"`
+	IsPromotionalItem         *bool    `json:"isPromotionalItem,omitempty"`
 }
 
 // PackingContainerTag is a tag attached to a [PackingContainer].

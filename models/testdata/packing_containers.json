@@ -6,7 +6,7 @@
       "reference": "0000001/TEST/26",
       "number": "C-1",
       "status": "CLOSED",
-      "items": [{"id": "000000000000000000000401", "name": "Synthetic item", "sku": "SKU-A", "quantity": 2, "ok_quantity": 2, "weight": 0.4, "custom_properties": [], "invoiced": false}],
+      "items": [{"id": "000000000000000000000401", "name": "Synthetic item", "sku": "SKU-A", "quantity": 2, "okQuantity": 2, "damagedQuantity": 0, "missingQuantity": 0, "reorderedQuantity": 0, "confirmedQuantity": 2, "serialNumbers": [], "lotNumber": "LOT-1", "expirationDate": "2027-12-31", "customProperties": [{"name": "colour", "value": "red"}], "weight": 0.4, "singleItemWeight": 0.2, "invoiced": false, "processedInExternalSystem": true, "isPromotionalItem": false}],
       "tags": [{"id": "000000000000000000000501", "tag": "fragile"}],
       "tracking_number": "TRK-1",
       "package_operator": "synthetic",

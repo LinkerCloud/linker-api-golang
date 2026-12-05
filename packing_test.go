@@ -29,6 +29,15 @@ func TestPackingService_GetContainers(t *testing.T) {
 		pc.Items[0].Quantity == nil || *pc.Items[0].Quantity != 2 || len(pc.Tags) != 1 || pc.CustomProperties == nil {
 		t.Errorf("container: %+v", pc)
 	}
+	// ContainerItem uses camelCase names (@SerializedName) for these.
+	it := pc.Items[0]
+	if it.OkQuantity == nil || *it.OkQuantity != 2 || it.ConfirmedQuantity == nil || *it.ConfirmedQuantity != 2 ||
+		it.DamagedQuantity == nil || it.MissingQuantity == nil || it.ReorderedQuantity == nil || it.SerialNumbers == nil ||
+		it.LotNumber != "LOT-1" || it.ExpirationDate != "2027-12-31" || len(it.CustomProperties) != 1 ||
+		it.SingleItemWeight == nil || *it.SingleItemWeight != 0.2 ||
+		it.ProcessedInExternalSystem == nil || !*it.ProcessedInExternalSystem || it.IsPromotionalItem == nil {
+		t.Errorf("container item: %+v", it)
+	}
 }
 
 func TestPackingService_GetMaterials(t *testing.T) {

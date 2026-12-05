@@ -1,0 +1,24 @@
+{
+  "id": "000000000000000000000001",
+  "number": "0000001/TEST/26",
+  "clientOrderNumber": "SYN-1",
+  "orderStatus": "Y",
+  "deliveryCity": "Testowo",
+  "statusHistory": [
+    {"time": 1716800000, "status": "N"},
+    {"time": 1793024643.10513, "status": "V"},
+    {"time": 1793024700.5, "status": "Y"}
+  ],
+  "externalDeliveryIds": [
+    {
+      "id": "DLV-1",
+      "time": 1793024700,
+      "type_name": "courier",
+      "status": 8,
+      "operators_data": [
+        {"package_id": "PKG-1", "parcel_id": "PRC-1", "name": "synthetic", "extra": {"pickupDate": "2026-12-01", "is_return": false}},
+        {"package_id": "PKG-2", "extra": []}
+      ]
+    }
+  ]
+}

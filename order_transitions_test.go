@@ -25,6 +25,20 @@ func TestOrderTransitionsService_GetAvailable(t *testing.T) {
 	}
 }
 
+// An order without a workflow gets [] instead of an object.
+func TestOrderTransitionsService_GetAvailable_noWorkflow(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("[]"))
+	})
+	got, err := c.OrderTransitions.GetAvailable(context.Background(), "ord-1")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got == nil || len(got.Transitions) != 0 || len(got.AvailableTransitions) != 0 {
+		t.Errorf("response: %+v", got)
+	}
+}
+
 func TestOrderTransitionsService_Apply(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)

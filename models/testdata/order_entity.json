@@ -8,6 +8,7 @@
   "order_status": "Y",
   "internal_state": "PROCESSING",
   "status": "NEW",
+  "external_delivery_ids": [{"id": "DLV-1", "time": 1793024700, "type_name": "courier", "status": 8}, {"id": "DLV-2", "time": 1793024800, "status": "CREATED"}],
   "status_history": [{"time": 1793024643.10513, "status": "V"}],
   "items": [
     {"external_id": 17, "sku": "SKU-A", "quantity": 2, "price_gross": 12.3, "vat_code": "23"}

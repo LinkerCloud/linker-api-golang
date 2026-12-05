@@ -64,7 +64,7 @@ func TestSupplierOrdersService_Create(t *testing.T) {
 	}
 	if got.ID != "000000000000000000000101" || got.ClientOrderNumber != "SYN-IN-1" || got.InternalState != "PROCESSING" ||
 		got.Priority == nil || *got.Priority != 2 || len(got.Items) != 1 || got.Items[0].ProductExternalID != "P-900" ||
-		len(got.StatusHistory) != 1 || got.SupplierObject == nil {
+		len(got.StatusHistory) != 1 || got.SupplierObject == nil || got.CreatedAt != "2026-10-26T15:24:02+01:00" {
 		t.Errorf("decoded supplier order: %+v", got)
 	}
 }
@@ -80,6 +80,21 @@ func TestSupplierOrdersService_Get_serverShape(t *testing.T) {
 	}
 	if got.InternalState != "OPEN" || len(got.StatusHistory) != 2 || got.StatusHistory[1].Time != 1793024643.5 || len(got.Items) != 1 {
 		t.Errorf("decoded supplier order: %+v", got)
+	}
+	// Get returns the stored document: toArray() key spelling, and numbers
+	// kept as the strings the form received.
+	if got.CreatedAt != "2026-09-29T12:15:11+02:00" || got.UpdatedAt == "" || got.OrderNumber != "PO-77" ||
+		got.ExportedToWMS == nil || !*got.ExportedToWMS || got.WMSId != "4711" {
+		t.Errorf("document-shape keys: %+v", got)
+	}
+	if got.Installment == nil || *got.Installment != 1.5 || got.Priority == nil || *got.Priority != 2 ||
+		got.NumberOfPallets == nil || *got.NumberOfPallets != 3 {
+		t.Errorf("string numbers: %+v", got)
+	}
+	it := got.Items[0]
+	if it.Weight == nil || *it.Weight != 13 || it.NetPurchasePrice == nil || *it.NetPurchasePrice != 8.2 ||
+		it.DamagedQuantity == nil || *it.DamagedQuantity != 0 || it.ProductExternalID != "900" {
+		t.Errorf("item string numbers: %+v", it)
 	}
 }
 

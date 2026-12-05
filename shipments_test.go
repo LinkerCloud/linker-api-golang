@@ -22,7 +22,8 @@ func TestShipmentsService_Create(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got.LastID != "DLV-2" || len(got.Packages) != 2 || got.Packages[1].ID != "DLV-2" || got.Packages[0].OperatorsData[0].PackageID != "PKG-1" {
+	if got.LastID != "DLV-2" || len(got.Packages) != 2 || got.Packages[1].ID != "DLV-2" || got.Packages[0].OperatorsData[0].PackageID != "PKG-1" ||
+		got.Packages[0].Status != "8" || got.Packages[1].Status != "2" {
 		t.Errorf("response: %+v", got)
 	}
 }
