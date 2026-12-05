@@ -76,21 +76,12 @@ func TestIntegration_Write_Products_CreateAndUpdate(t *testing.T) {
 	sku := fmt.Sprintf("GO-TEST-SKU-%d", time.Now().UnixMilli())
 
 	req := models.ProductType{
-		Name:                     "Go Integration Test Product",
-		SKU:                      sku,
-		StorageUnits:             []*models.UnstructuredType{},
-		NameAliases:              []*models.UnstructuredType{},
-		Images:                   []string{},
-		AdditionalCodes:          []*models.UnstructuredType{},
-		IgnoreInWMS:              false,
-		IgnoreWhenPacking:        false,
-		AlwaysAskForSerialNumber: false,
-		HasBatchNumber:           false,
-		IsExpirable:              false,
-		IsBio:                    false,
-		IsFood:                   false,
-		IsInsert:                 false,
-		IsFragile:                false,
+		Name:            "Go Integration Test Product",
+		SKU:             sku,
+		StorageUnits:    []*models.UnstructuredType{},
+		NameAliases:     []*models.UnstructuredType{},
+		Images:          []string{},
+		AdditionalCodes: []*models.UnstructuredType{},
 	}
 
 	created, err := client.Products.Create(ctx, req)

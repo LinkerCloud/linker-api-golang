@@ -126,3 +126,18 @@ func TestWire_moneyFieldsAreScalars(t *testing.T) {
 		t.Error("unset priceGross sent")
 	}
 }
+
+// POST /products on an existing SKU has PATCH semantics: a flag sent as
+// false clears it, so unset flags must not be sent.
+func TestWire_ProductTypeFlagsOnlyWhenSet(t *testing.T) {
+	got := keysOf(t, ProductType{SKU: "S"})
+	for _, k := range []string{"ignore_in_wms", "has_batch_number", "is_expirable", "is_fragile"} {
+		if _, ok := got[k]; ok {
+			t.Errorf("unset flag %s sent", k)
+		}
+	}
+	got = keysOf(t, ProductType{SKU: "S", IsExpirable: Bool(false), HasBatchNumber: Bool(true)})
+	if string(got["is_expirable"]) != "false" || string(got["has_batch_number"]) != "true" {
+		t.Errorf("explicit flags: %s %s", got["is_expirable"], got["has_batch_number"])
+	}
+}

@@ -105,9 +105,9 @@ type Product struct {
 //
 // Products.Create updates the existing product in place when the SKU already
 // exists (PATCH semantics on the server). Unset collections are therefore
-// omitted so they don't wipe the stored ones. The boolean flags are still
-// always sent: false clears a flag that is set on the server (changing that
-// needs *bool fields, a change to the Go types).
+// omitted so they don't wipe the stored ones, and the boolean flags are
+// pointers: nil leaves the flag unchanged, a pointer to false clears it.
+// Use [Bool] to build one.
 type ProductType struct {
 	// Product name (required)
 	Name string `json:"name,omitempty"`
@@ -180,23 +180,23 @@ type ProductType struct {
 	// Province of Origin
 	ProvinceOfOrigin string `json:"province_of_origin,omitempty"`
 	// Should linker ignore this product when wms operations?
-	IgnoreInWMS bool `json:"ignore_in_wms"`
+	IgnoreInWMS *bool `json:"ignore_in_wms,omitempty"`
 	// When selected then product does not interact with WMS.
-	IgnoreWhenPacking bool `json:"ignore_when_packing"`
+	IgnoreWhenPacking *bool `json:"ignore_when_packing,omitempty"`
 	// Should linker always ask for serial number?
-	AlwaysAskForSerialNumber bool `json:"always_ask_for_serial_number"`
+	AlwaysAskForSerialNumber *bool `json:"always_ask_for_serial_number,omitempty"`
 	// Has the product batch number?
-	HasBatchNumber bool `json:"has_batch_number"`
+	HasBatchNumber *bool `json:"has_batch_number,omitempty"`
 	// Is the product expirable?
-	IsExpirable bool `json:"is_expirable"`
+	IsExpirable *bool `json:"is_expirable,omitempty"`
 	// Is the product bio?
-	IsBio bool `json:"is_bio"`
+	IsBio *bool `json:"is_bio,omitempty"`
 	// Is the product food?
-	IsFood bool `json:"is_food"`
+	IsFood *bool `json:"is_food,omitempty"`
 	// Is the product insert?
-	IsInsert bool `json:"is_insert"`
+	IsInsert *bool `json:"is_insert,omitempty"`
 	// Is the product fragile?
-	IsFragile bool `json:"is_fragile"`
+	IsFragile *bool `json:"is_fragile,omitempty"`
 	// Minimal stock
 	MinimalStock string `json:"minimalStock,omitempty"`
 }
@@ -301,3 +301,6 @@ type ProductType2 struct {
 	// Product variant ID in source system
 	VariantExternalID string `json:"variantExternalID,omitempty"`
 }
+
+// Bool returns a pointer to v, for the optional boolean fields of request types.
+func Bool(v bool) *bool { return &v }
