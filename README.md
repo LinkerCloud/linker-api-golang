@@ -241,7 +241,22 @@ The client is a thin HTTP wrapper around the Linker Cloud REST API. It:
 2. Serialises request bodies to JSON and deserialises successful responses back to typed Go structs.
 3. Returns `*APIError` (carrying the HTTP status code and raw response body) for any non-2xx response.
 
-Model types in the [`models/`](models/) package are derived from the official Linker Cloud OpenAPI specification and verified against the live API.
+Model types in the [`models/`](models/) package were generated from the Linker Cloud OpenAPI specification. The specification does not match the server everywhere, so request field names and several response shapes have since been checked against the server code (December 2026); `models/testdata` holds server-shaped fixtures used by the tests.
+
+## Known limitations
+
+These calls still do not match what the server sends or accepts. Fixing them changes Go types, so they are pending:
+
+- `Orders.Create`, `Update` and `Patch` decode the response into `models.Order2`, but the server returns the same shape as `Orders.Get` (`models.Order`): the id and most fields of the result come back empty. Fetch the order with `Orders.Get` or `Orders.List` instead.
+- Money fields of `models.OrderType` and `models.SupplierOrderType` (`CodAmount`, `ShipmentPrice`, `ShipmentPriceNet`, `Discount`, `PriceGross`, `PriceNet`) are sent as `{amount, currency}` objects; the server expects a plain number and rejects the request with 400. Leave them unset.
+- `SupplierOrders`: responses do not decode (`internal_state` is a string; `Create`/`Update` return an entity that does not fit `SupplierOrderType`), and `Confirm` always fails (it needs `orderNumber` and delivery-document items).
+- `Packing.GetContainers` and `GetMaterials` return empty structs (the server returns a list envelope).
+- `Shipments.Create` fails to decode a successful response (`packages` are objects).
+- `Orders.GetOriginalItems` leaves prices, VAT code and product external id empty.
+- `Orders.MarkPicked`: `PickedContainers` must be a list of containers, each a list of items, on the server; the client sends a flat list.
+- `Products.Create` on an existing SKU, and `Products.Update`, send the nine boolean flags as `false` when unset, which clears flags set on the server.
+- `Stock.UpdateProductStocks` with `PublishStocks` set fails with 500 on the server.
+- `Orders.Patch` cannot clear a field or a collection (unset fields are omitted on purpose; see `models.OrderType`).
 
 ## License
 
