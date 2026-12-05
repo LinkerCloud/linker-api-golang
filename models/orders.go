@@ -1,5 +1,10 @@
 package models
 
+import (
+	"math"
+	"time"
+)
+
 // AdditionalService represents an add-on service attached to an order
 // (e.g. insurance, COD handling, special packaging).
 type AdditionalService struct {
@@ -799,18 +804,27 @@ type PickingConfirmation struct {
 
 // StatusHistoryEntry records a single status transition on an order.
 type StatusHistoryEntry struct {
-	Time   int64  `json:"time"`
-	Status string `json:"status"`
+	// Time is the Unix time of the change in seconds. Since 2026-05 the
+	// server records it with a fractional part (microseconds); older entries
+	// are whole seconds.
+	Time   float64 `json:"time"`
+	Status string  `json:"status"`
+}
+
+// At returns Time as a time.Time.
+func (e StatusHistoryEntry) At() time.Time {
+	sec, frac := math.Modf(e.Time)
+	return time.Unix(int64(sec), int64(math.Round(frac*1e9)))
 }
 
 // OperatorsData contains per-package shipping operator data within a delivery.
 type OperatorsData struct {
-	PackageID    string `json:"package_id,omitempty"`
-	TrackingURL  string `json:"tracking_url,omitempty"`
-	ParcelID     string `json:"parcel_id,omitempty"`
-	Name         string `json:"name,omitempty"`
-	Extra        []any  `json:"extra,omitempty"`
-	PackageIndex *int64 `json:"package_index,omitempty"`
+	PackageID    string     `json:"package_id,omitempty"`
+	TrackingURL  string     `json:"tracking_url,omitempty"`
+	ParcelID     string     `json:"parcel_id,omitempty"`
+	Name         string     `json:"name,omitempty"`
+	Extra        JSONObject `json:"extra,omitempty"`
+	PackageIndex *int64     `json:"package_index,omitempty"`
 }
 
 // ExternalDeliveryID represents one shipment entry as returned in the

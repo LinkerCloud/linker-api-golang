@@ -308,7 +308,7 @@ func TestOrdersService_Get_serverShapedOrder(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Orders.Get: %v", err)
 	}
-	if o.ClientOrderNumber != "SYN-1" || len(o.StatusHistory) != 3 || o.StatusHistory[1].Time != 1793024643 {
+	if o.ClientOrderNumber != "SYN-1" || len(o.StatusHistory) != 3 || o.StatusHistory[1].Time != 1793024643.10513 {
 		t.Errorf("decoded order: %+v", o)
 	}
 }

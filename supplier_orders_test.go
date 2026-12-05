@@ -78,7 +78,7 @@ func TestSupplierOrdersService_Get_serverShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Get: %v", err)
 	}
-	if got.InternalState != "OPEN" || len(got.StatusHistory) != 2 || got.StatusHistory[1].Time != 1793024643 || len(got.Items) != 1 {
+	if got.InternalState != "OPEN" || len(got.StatusHistory) != 2 || got.StatusHistory[1].Time != 1793024643.5 || len(got.Items) != 1 {
 		t.Errorf("decoded supplier order: %+v", got)
 	}
 }

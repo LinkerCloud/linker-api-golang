@@ -15,7 +15,7 @@ type ParcelType struct {
 	// Name of the operator
 	OperatorName string `json:"operatorName,omitempty"`
 	// Wms ID
-	WMSId string `json:"wmsId,omitempty"`
+	WMSId *int64 `json:"wmsId,omitempty"`
 }
 
 // ShipmentPackageType is a Linker Cloud API resource.

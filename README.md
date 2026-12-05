@@ -245,10 +245,10 @@ Model types in the [`models/`](models/) package were generated from the Linker C
 
 ## Known limitations
 
-These calls still do not match what the server sends or accepts. Fixing them changes Go types, so they are pending:
-
-- `Stock.UpdateProductStocks` with `PublishStocks` set fails with 500 on the server.
-- `Orders.Patch` cannot clear a field or a collection (unset fields are omitted on purpose; see `models.OrderType`).
+- `Stock.UpdateProductStocks` with `PublishStocks` set fails with 500 because of a server bug; leave it nil.
+- `Orders.Patch` cannot clear a field or a collection: unset fields are omitted on purpose, because the server would apply them (see `models.OrderType`).
+- Status-history `Time` has had a fractional part since May 2026 (the server switched to microsecond timestamps); use `StatusHistoryEntry.At()` for a `time.Time`.
+- `SupplierOrders.List` returns stored documents as they are; fields written by older server versions may decode empty.
 
 ## License
 

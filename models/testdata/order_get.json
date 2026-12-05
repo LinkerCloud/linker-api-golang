@@ -17,8 +17,7 @@
       "status": "1",
       "operators_data": [
         {"package_id": "PKG-1", "parcel_id": "PRC-1", "name": "synthetic", "extra": {"pickupDate": "2026-12-01", "is_return": false}},
-        {"package_id": "PKG-2", "extra": []},
-        {"package_id": "PKG-3", "extra": ["a", 1]}
+        {"package_id": "PKG-2", "extra": []}
       ]
     }
   ]

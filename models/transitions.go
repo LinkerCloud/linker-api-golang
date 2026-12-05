@@ -12,8 +12,9 @@ type OrderTransitionItem struct {
 // OrderTransitionsResponse is the envelope returned by
 // GET /public-api/v1/orders/{id}/transition.
 type OrderTransitionsResponse struct {
-	Transitions          []*OrderTransitionItem `json:"transitions"`
-	AvailableTransitions []string               `json:"availableTransitions"`
+	Transitions []*OrderTransitionItem `json:"transitions"`
+	// AvailableTransitions are the transitions that can be applied now.
+	AvailableTransitions []*OrderTransitionItem `json:"availableTransitions"`
 	Places               any                    `json:"places"`
 	Initial              string                 `json:"initial"`
 }

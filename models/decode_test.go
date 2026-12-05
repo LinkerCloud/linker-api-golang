@@ -18,14 +18,15 @@ func loadFixture(t *testing.T, name string, v any) {
 	}
 }
 
-// Server writes status-history time as microtime(true) since 2026-05.
-func TestDecode_orderStatusHistoryFloatTime(t *testing.T) {
+// Server writes status-history time as microtime(true) since 2026-05;
+// older entries are integers.
+func TestDecode_orderStatusHistoryTime(t *testing.T) {
 	var o Order
 	loadFixture(t, "order_get.json", &o)
 	want := []struct {
-		time   int64
+		time   float64
 		status string
-	}{{1716800000, "N"}, {1793024643, "V"}, {1793024700, "Y"}}
+	}{{1716800000, "N"}, {1793024643.10513, "V"}, {1793024700.5, "Y"}}
 	if len(o.StatusHistory) != len(want) {
 		t.Fatalf("statusHistory: got %d entries", len(o.StatusHistory))
 	}
@@ -34,70 +35,48 @@ func TestDecode_orderStatusHistoryFloatTime(t *testing.T) {
 			t.Errorf("entry %d: got %+v, want %+v", i, *o.StatusHistory[i], w)
 		}
 	}
-}
-
-func TestDecode_statusHistoryRejectsNonNumbers(t *testing.T) {
-	var e StatusHistoryEntry
-	if err := json.Unmarshal([]byte(`{"time":"yesterday","status":"N"}`), &e); err == nil {
-		t.Error("want error for non-numeric time")
-	}
-	if err := json.Unmarshal([]byte(`{"status":"N"}`), &e); err != nil || e.Time != 0 || e.Status != "N" {
-		t.Errorf("missing time: got %+v, %v", e, err)
+	at := o.StatusHistory[2].At()
+	if at.Unix() != 1793024700 || at.Nanosecond() != 500000000 {
+		t.Errorf("At(): got %v", at)
 	}
 }
 
-// operators_data.extra is an associative array on the server (JSON object).
-func TestDecode_operatorsDataExtraObjectOrArray(t *testing.T) {
+// operators_data.extra is an associative array on the server: a JSON object,
+// or [] when empty.
+func TestDecode_operatorsDataExtra(t *testing.T) {
 	var o Order
-	loadFixture(t, "order_get.json", &o)
+	if err := json.Unmarshal([]byte(`{"externalDeliveryIds":[{"id":"D","operators_data":[
+		{"package_id":"P1","extra":{"pickupDate":"2026-12-01","is_return":false}},
+		{"package_id":"P2","extra":[]}]}]}`), &o); err != nil {
+		t.Fatal(err)
+	}
 	ops := o.ExternalDeliveryIds[0].OperatorsData
-	m, ok := ops[0].Extra[0].(map[string]any)
-	if len(ops[0].Extra) != 1 || !ok || m["pickupDate"] != "2026-12-01" {
-		t.Errorf("object extra: got %#v", ops[0].Extra)
+	if ops[0].Extra["pickupDate"] != "2026-12-01" || ops[0].PackageID != "P1" {
+		t.Errorf("object extra: %+v", *ops[0])
 	}
-	if ops[0].PackageID != "PKG-1" || ops[0].ParcelID != "PRC-1" {
-		t.Errorf("other fields lost: %+v", *ops[0])
-	}
-	if len(ops[1].Extra) != 0 {
-		t.Errorf("empty array extra: got %#v", ops[1].Extra)
-	}
-	if len(ops[2].Extra) != 2 {
-		t.Errorf("array extra: got %#v", ops[2].Extra)
+	if ops[1].Extra == nil || len(ops[1].Extra) != 0 {
+		t.Errorf("empty-array extra: %#v", ops[1].Extra)
 	}
 }
 
-// availableTransitions are Symfony Workflow Transition objects on the server.
-func TestDecode_availableTransitionsObjects(t *testing.T) {
+// availableTransitions are Symfony Workflow Transition objects.
+func TestDecode_availableTransitions(t *testing.T) {
 	var r OrderTransitionsResponse
 	loadFixture(t, "order_transitions.json", &r)
-	if len(r.AvailableTransitions) != 2 || r.AvailableTransitions[0] != "to_verified" || r.AvailableTransitions[1] != "to_cancelled" {
-		t.Errorf("availableTransitions: got %v", r.AvailableTransitions)
-	}
-	if len(r.Transitions) != 2 || r.Initial != "N" || r.Transitions[1].Tos[0] != "A" {
-		t.Errorf("other fields lost: %+v", r)
-	}
-	var s OrderTransitionsResponse
-	if err := json.Unmarshal([]byte(`{"availableTransitions":["a","b"]}`), &s); err != nil || len(s.AvailableTransitions) != 2 {
-		t.Errorf("string list: got %v, %v", s.AvailableTransitions, err)
+	if len(r.AvailableTransitions) != 2 || r.AvailableTransitions[0].Name != "to_verified" ||
+		r.AvailableTransitions[1].Tos[0] != "A" || r.Initial != "N" || len(r.Transitions) != 2 {
+		t.Errorf("transitions: %+v", r)
 	}
 }
 
-// Parcel wmsId is typed as an integer on the server.
-func TestDecode_parcelWMSIdNumberOrString(t *testing.T) {
+// Parcel wmsId is an integer on the server.
+func TestDecode_parcelWMSId(t *testing.T) {
 	var parcels []ParcelType
-	loadFixture(t, "deliveries_packages.json", &parcels)
-	want := []string{"123456", "789", ""}
-	for i, w := range want {
-		if parcels[i].WMSId != w {
-			t.Errorf("parcel %d wmsId: got %q, want %q", i, parcels[i].WMSId, w)
-		}
+	if err := json.Unmarshal([]byte(`[{"packageId":"P1","wmsId":123456},{"packageId":"P2"}]`), &parcels); err != nil {
+		t.Fatal(err)
 	}
-	if parcels[0].TrackingNumber != "TRK-1" {
-		t.Errorf("other fields lost: %+v", parcels[0])
-	}
-	var p ParcelType
-	if err := json.Unmarshal([]byte(`{"wmsId":{"x":1}}`), &p); err == nil {
-		t.Error("want error for object wmsId")
+	if parcels[0].WMSId == nil || *parcels[0].WMSId != 123456 || parcels[1].WMSId != nil {
+		t.Errorf("wmsId: %+v", parcels)
 	}
 }
 
