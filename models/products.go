@@ -102,6 +102,12 @@ type Product struct {
 // ProductType is the V1 request body for creating/updating a product
 // via POST/PUT /public-api/v1/products.
 // See [ProductType2] for the V2 variant with additional fields.
+//
+// Products.Create updates the existing product in place when the SKU already
+// exists (PATCH semantics on the server). Unset collections are therefore
+// omitted so they don't wipe the stored ones. The boolean flags are still
+// always sent: false clears a flag that is set on the server (changing that
+// needs *bool fields, a change to the Go types).
 type ProductType struct {
 	// Product name (required)
 	Name string `json:"name,omitempty"`
@@ -152,11 +158,11 @@ type ProductType struct {
 	// Product volume unit
 	VolumeUnit string `json:"volumeUnit,omitempty"`
 	// Storage units
-	StorageUnits []*UnstructuredType `json:"storageUnits"`
+	StorageUnits []*UnstructuredType `json:"storageUnits,omitempty"`
 	// Aliases for product name
-	NameAliases []*UnstructuredType `json:"nameAliases"`
+	NameAliases []*UnstructuredType `json:"nameAliases,omitempty"`
 	// Images
-	Images []string `json:"images"`
+	Images []string `json:"images,omitempty"`
 	// Length, Width, Depth unit
 	DimensionsUnit string `json:"dimensionsUnit,omitempty"`
 	// Product ID in source system
@@ -164,7 +170,7 @@ type ProductType struct {
 	// Product ID from WMS
 	WMSExternalID string `json:"wms_external_id,omitempty"`
 	// Additional codes
-	AdditionalCodes []*UnstructuredType `json:"additionalCodes"`
+	AdditionalCodes []*UnstructuredType `json:"additionalCodes,omitempty"`
 	// Product localization in storehouse
 	StorehouseLocation string `json:"storehouse_location,omitempty"`
 	// Harmonized System Code

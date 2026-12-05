@@ -96,3 +96,15 @@ func TestWire_OrderReturnTypeFieldNames(t *testing.T) {
 	}
 	requireKeys(t, items[0], "sku", "quantity", "quantity_by_condition")
 }
+
+// POST /products upserts by SKU with PATCH semantics; a null collection
+// would empty the stored one.
+func TestWire_ProductTypeOmitsUnsetCollections(t *testing.T) {
+	got := keysOf(t, ProductType{SKU: "S", Name: "N"})
+	for _, k := range []string{"storageUnits", "nameAliases", "images", "additionalCodes"} {
+		if _, ok := got[k]; ok {
+			t.Errorf("unset %s sent: %s", k, got[k])
+		}
+	}
+	requireKeys(t, keysOf(t, ProductType{Images: []string{"a.png"}}), "images")
+}
