@@ -2,10 +2,12 @@ package linkercloud
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/linkercloud/linker-api-golang/models"
 )
@@ -104,8 +106,12 @@ type GetReportOptions struct {
 }
 
 // GetReport retrieves the WMS stock report identified by uuid.
-// The server returns 202 Accepted while the report is still being generated;
-// in that case err will be a *[APIError] with StatusCode 202.
+//
+// While the report is not ready the server answers 202 Accepted, and GetReport
+// returns a nil report and an [*APIError] with StatusCode 202. The server
+// uses the same 202 when generation has failed, so check the error with
+// [IsReportPending] (keep polling) and [IsReportFailed] (stop and generate a
+// new report). A report that has expired or was never created returns 404.
 func (s *StockService) GetReport(ctx context.Context, uuid string, opts GetReportOptions) (*models.Stock, error) {
 	params := make(url.Values)
 	if opts.Offset > 0 {
@@ -118,12 +124,41 @@ func (s *StockService) GetReport(ctx context.Context, uuid string, opts GetRepor
 		params = nil
 	}
 
-	var result models.Stock
 	path := fmt.Sprintf("/public-api/v1/wms-stock-report/%s", url.PathEscape(uuid))
-	if err := s.client.doRequest(ctx, http.MethodGet, path, params, nil, &result); err != nil {
+	status, body, err := s.client.send(ctx, http.MethodGet, path, params, nil)
+	if err != nil {
+		return nil, err
+	}
+	if status == http.StatusAccepted {
+		return nil, newAPIError(status, body)
+	}
+	var result models.Stock
+	if err := decodeResult(body, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil
+}
+
+// reportFailedPrefix starts the message the server sends, with status 202,
+// when WMS stock report generation has failed (StockController,
+// getWmsStockReportAction). Pending and failed reports differ only in it.
+const reportFailedPrefix = "Stock report generation has failed"
+
+// IsReportPending reports whether err comes from [StockService.GetReport]
+// for a report that is still being generated.
+func IsReportPending(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusAccepted &&
+		!strings.HasPrefix(apiErr.Message, reportFailedPrefix)
+}
+
+// IsReportFailed reports whether err comes from [StockService.GetReport] for
+// a report whose generation has failed. Polling again will not help;
+// generate a new report.
+func IsReportFailed(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusAccepted &&
+		strings.HasPrefix(apiErr.Message, reportFailedPrefix)
 }
 
 // UpdateProductStocks updates stock levels for one or more products.

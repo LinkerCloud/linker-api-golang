@@ -154,7 +154,7 @@ The client automatically retries once on HTTP 429, honouring the server's `Retry
 
 ## Async WMS stock report
 
-Generating a full WMS stock report is asynchronous. Trigger it to get a UUID, then poll until ready:
+Generating a full WMS stock report is asynchronous. Trigger it to get a UUID, then poll until it is ready. While the report is not ready, `GetReport` returns an `*APIError` with status 202. The server also uses 202 when generation has failed, so tell the two apart with `IsReportPending` and `IsReportFailed`:
 
 ```go
 uuid, err := client.Stock.GenerateReport(ctx, linkercloud.GenerateWMSStockReportOptions{})
@@ -162,19 +162,25 @@ if err != nil {
     log.Fatal(err)
 }
 
+ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+defer cancel()
 for {
     report, err := client.Stock.GetReport(ctx, uuid, linkercloud.GetReportOptions{})
-    if err != nil {
-        var apiErr *linkercloud.APIError
-        if errors.As(err, &apiErr) && apiErr.StatusCode == 202 {
-            time.Sleep(5 * time.Second) // still generating
-            continue
+    switch {
+    case err == nil:
+        fmt.Println(len(report.Items), "stock rows")
+        return
+    case linkercloud.IsReportPending(err):
+        select {
+        case <-time.After(5 * time.Second):
+        case <-ctx.Done():
+            log.Fatal(ctx.Err())
         }
-        log.Fatal(err)
+    case linkercloud.IsReportFailed(err):
+        log.Fatal(err) // generate a new report
+    default:
+        log.Fatal(err) // e.g. 404: report expired or unknown UUID
     }
-    // report is ready
-    _ = report
-    break
 }
 ```
 

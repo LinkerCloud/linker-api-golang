@@ -267,6 +267,27 @@ func isLoopback(hostname string) bool {
 // body, if non-nil, is JSON-encoded and sent as the request body.
 // result, if non-nil, receives the JSON-decoded response body on success.
 func (c *Client) doRequest(ctx context.Context, method, path string, params url.Values, body, result any) error {
+	_, respBody, err := c.send(ctx, method, path, params, body)
+	if err != nil {
+		return err
+	}
+	return decodeResult(respBody, result)
+}
+
+// decodeResult JSON-decodes respBody into result when both are non-empty.
+func decodeResult(respBody []byte, result any) error {
+	if result != nil && len(respBody) > 0 {
+		if err := json.Unmarshal(respBody, result); err != nil {
+			return fmt.Errorf("linkercloud: decode response: %w", err)
+		}
+	}
+	return nil
+}
+
+// send executes the request (with the single 429 retry) and returns the
+// status code and raw body of a 2xx response. Non-2xx responses are returned
+// as an [*APIError].
+func (c *Client) send(ctx context.Context, method, path string, params url.Values, body any) (int, []byte, error) {
 	u := c.baseURL + path
 	if len(params) > 0 {
 		u += "?" + params.Encode()
@@ -277,7 +298,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 		var err error
 		buf, err = json.Marshal(body)
 		if err != nil {
-			return fmt.Errorf("linkercloud: marshal request body: %w", err)
+			return 0, nil, fmt.Errorf("linkercloud: marshal request body: %w", err)
 		}
 	}
 
@@ -289,7 +310,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 
 		req, err := http.NewRequestWithContext(ctx, method, u, bodyReader)
 		if err != nil {
-			return fmt.Errorf("linkercloud: build request: %w", err)
+			return 0, nil, fmt.Errorf("linkercloud: build request: %w", err)
 		}
 		req.Header.Set(headerAccept, contentTypeJSON)
 		if buf != nil {
@@ -298,7 +319,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 
 		resp, err := c.httpClient.Do(req)
 		if err != nil {
-			return fmt.Errorf("linkercloud: execute request: %w", err)
+			return 0, nil, fmt.Errorf("linkercloud: execute request: %w", err)
 		}
 
 		// Read one byte more than the limit so an oversized body is detected
@@ -310,10 +331,10 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 		respBody, err := io.ReadAll(io.LimitReader(resp.Body, readLimit))
 		resp.Body.Close()
 		if err != nil {
-			return fmt.Errorf("linkercloud: read response body: %w", err)
+			return 0, nil, fmt.Errorf("linkercloud: read response body: %w", err)
 		}
 		if int64(len(respBody)) > c.maxResponseSize {
-			return fmt.Errorf("linkercloud: response body exceeds %d bytes (HTTP %d); raise the limit with WithMaxResponseSize", c.maxResponseSize, resp.StatusCode)
+			return 0, nil, fmt.Errorf("linkercloud: response body exceeds %d bytes (HTTP %d); raise the limit with WithMaxResponseSize", c.maxResponseSize, resp.StatusCode)
 		}
 
 		// On 429, retry once after honouring Retry-After.
@@ -321,23 +342,17 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 			if err := sleepRetryAfter(ctx, resp.Header); err != nil {
 				// Keep both causes: errors.Is(err, ctx.Err()) and
 				// errors.As(err, **APIError) / IsTooManyRequests work.
-				return fmt.Errorf("linkercloud: waiting to retry after HTTP 429: %w (last response: %w)", err, newAPIError(resp.StatusCode, respBody))
+				return 0, nil, fmt.Errorf("linkercloud: waiting to retry after HTTP 429: %w (last response: %w)", err, newAPIError(resp.StatusCode, respBody))
 			}
 			continue
 		}
 
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			return newAPIError(resp.StatusCode, respBody)
+			return 0, nil, newAPIError(resp.StatusCode, respBody)
 		}
-
-		if result != nil && len(respBody) > 0 {
-			if err := json.Unmarshal(respBody, result); err != nil {
-				return fmt.Errorf("linkercloud: decode response: %w", err)
-			}
-		}
-		return nil
+		return resp.StatusCode, respBody, nil
 	}
-	return nil // unreachable
+	panic("unreachable")
 }
 
 const maxRetryAfter = 30 * time.Second

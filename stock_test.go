@@ -2,6 +2,7 @@ package linkercloud
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"testing"
 
@@ -77,21 +78,66 @@ func TestStockService_GetReport(t *testing.T) {
 	}
 }
 
+// Bodies below are the shapes StockController::getWmsStockReportAction
+// returns (tim-integration, 2026-12).
 func TestStockService_GetReport_pending(t *testing.T) {
-	// 202 Accepted means the report is still being generated.
-	// Since 202 is a valid 2xx response, the client returns nil error and an
-	// empty Stock. The caller should poll until the response is 200.
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusAccepted)
+		testutil.RespondJSON(t, w, http.StatusAccepted, map[string]string{
+			"uuid":    "u1",
+			"message": "Stock report is being generated (processing)",
+		})
 	})
 
-	got, err := c.Stock.GetReport(context.Background(), "pending-uuid", GetReportOptions{})
-	if err != nil {
-		t.Fatalf("unexpected error for 202 response: %v", err)
+	got, err := c.Stock.GetReport(context.Background(), "u1", GetReportOptions{})
+	if got != nil {
+		t.Errorf("expected nil report while pending, got %+v", got)
 	}
-	// An empty body results in a zero-value struct
-	if got.TotalCount != nil {
-		t.Errorf("expected nil TotalCount for pending report, got %v", got.TotalCount)
+	if !IsReportPending(err) {
+		t.Fatalf("expected IsReportPending, got: %v", err)
+	}
+	if IsReportFailed(err) {
+		t.Error("pending report must not be IsReportFailed")
+	}
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusAccepted {
+		t.Errorf("expected *APIError with 202, got %v", err)
+	}
+}
+
+func TestStockService_GetReport_failed(t *testing.T) {
+	for _, msg := range []string{
+		"Stock report generation has failed: WMS timeout",
+		"Stock report generation has failed",
+	} {
+		c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			testutil.RespondJSON(t, w, http.StatusAccepted, map[string]string{"uuid": "u1", "message": msg})
+		})
+		_, err := c.Stock.GetReport(context.Background(), "u1", GetReportOptions{})
+		if !IsReportFailed(err) {
+			t.Errorf("%q: expected IsReportFailed, got: %v", msg, err)
+		}
+		if IsReportPending(err) {
+			t.Errorf("%q: failed report must not be IsReportPending (callers would poll forever)", msg)
+		}
+	}
+}
+
+func TestStockService_GetReport_expired(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		testutil.RespondJSON(t, w, http.StatusNotFound, map[string]string{"uuid": "u1", "message": "Stock report has expired"})
+	})
+	_, err := c.Stock.GetReport(context.Background(), "u1", GetReportOptions{})
+	if !IsNotFound(err) || IsReportPending(err) || IsReportFailed(err) {
+		t.Errorf("expected plain 404, got: %v", err)
+	}
+}
+
+func TestIsReportPending_otherErrors(t *testing.T) {
+	if IsReportPending(nil) || IsReportFailed(nil) {
+		t.Error("nil error")
+	}
+	if IsReportPending(&APIError{StatusCode: 500}) {
+		t.Error("500 is not pending")
 	}
 }
 
