@@ -24,13 +24,13 @@ go test -tags integration ./integration/... -v
 | `TestIntegration_Stock_List` | `GET /public-api/v1/stocks` |
 | `TestIntegration_SupplierOrders_List` | `GET /public-api/v1/supplierorders` |
 | `TestIntegration_OrderReturns_List` | `GET /public-api/v1/orderreturns` |
-| `TestIntegration_Orders_Get_notFound` | `GET /public-api/v1/orders/{id}` (404 check) |
+| `TestIntegration_Orders_Get_notFound` | `GET /public-api/v1/orders/{id}` (must return 404) |
 
 ## Write tests (demo/staging only)
 
 Write tests create and modify real data. They are **skipped by default** and only run when `LINKER_ALLOW_WRITES=1` is set. **Do not run these against a production instance.**
 
-Each write test is designed to clean up after itself (e.g. newly created orders are cancelled in a `t.Cleanup` function).
+The order test cancels the order it created in a `t.Cleanup` function. The product and supplier-order tests leave their records behind, because the API has no delete for them; their SKUs and order numbers start with `GO-TEST-` so they can be found and removed by hand.
 
 ```bash
 LINKER_ALLOW_WRITES=1 \

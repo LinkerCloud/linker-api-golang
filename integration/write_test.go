@@ -58,18 +58,26 @@ func TestIntegration_Write_Orders_CreateAndCancel(t *testing.T) {
 	// We need the internal order ID to cancel; fetch it via Get using the order number.
 	t.Cleanup(func() {
 		orders, err := client.Orders.List(ctx, linkercloud.ListOrdersOptions{
-			Limit:   1,
+			Limit:   10,
 			Filters: map[string]string{"client_order_number": clientOrderNumber},
 		})
-		if err != nil || len(orders.Items) == 0 {
-			t.Logf("cleanup: could not find order %q to cancel: %v", clientOrderNumber, err)
+		if err != nil {
+			t.Logf("cleanup: could not list orders to cancel %q: %v", clientOrderNumber, err)
 			return
 		}
-		if err := client.Orders.Cancel(ctx, orders.Items[0].ID); err != nil {
-			t.Logf("cleanup: cancel order %s: %v", orders.Items[0].ID, err)
-		} else {
-			t.Logf("cleanup: cancelled order %s", orders.Items[0].ID)
+		// Cancel only an exact match: never trust the filter to have been applied.
+		for _, o := range orders.Items {
+			if o.ClientOrderNumber != clientOrderNumber {
+				continue
+			}
+			if err := client.Orders.Cancel(ctx, o.ID); err != nil {
+				t.Logf("cleanup: cancel order %s: %v", o.ID, err)
+			} else {
+				t.Logf("cleanup: cancelled order %s", o.ID)
+			}
+			return
 		}
+		t.Logf("cleanup: order %q not found; cancel it by hand", clientOrderNumber)
 	})
 }
 

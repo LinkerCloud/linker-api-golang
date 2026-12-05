@@ -109,11 +109,10 @@ func TestIntegration_Orders_Get_notFound(t *testing.T) {
 	client := newClient(t)
 	ctx := context.Background()
 
-	_, err := client.Orders.Get(ctx, "nonexistent-order-id-xxxxxxxxxxx")
-	if err == nil {
-		t.Fatal("expected error for non-existent order, got nil")
-	}
+	// A well-formed MongoDB ObjectId that does not exist: an arbitrary string
+	// may fail ObjectId parsing on the server and return 500 instead of 404.
+	_, err := client.Orders.Get(ctx, "000000000000000000000000")
 	if !linkercloud.IsNotFound(err) {
-		t.Logf("got error (may not be 404 on this instance): %v", err)
+		t.Fatalf("expected 404 for non-existent order, got: %v", err)
 	}
 }
