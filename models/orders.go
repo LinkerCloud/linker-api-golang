@@ -576,10 +576,10 @@ type OrderItemType struct {
 	Weight   string `json:"weight,omitempty"`
 	LockCode string `json:"lock_code,omitempty"`
 	// Serial numbers
-	SerialNumbers    []*UnstructuredType `json:"serial_numbers"`
-	CustomProperties []*UnstructuredType `json:"custom_properties"`
-	SourceData       []*UnstructuredType `json:"source_data"`
-	BatchNumbers     []*UnstructuredType `json:"batch_numbers"`
+	SerialNumbers    []*UnstructuredType `json:"serial_numbers,omitempty"`
+	CustomProperties []*UnstructuredType `json:"custom_properties,omitempty"`
+	SourceData       []*UnstructuredType `json:"source_data,omitempty"`
+	BatchNumbers     []*UnstructuredType `json:"batch_numbers,omitempty"`
 }
 
 // OrderMaterial is a Linker Cloud API resource.
@@ -618,7 +618,13 @@ type OrderStatus struct {
 	Name  string `json:"name,omitempty"`
 }
 
-// OrderType is a Linker Cloud API resource.
+// OrderType is the request body for creating, updating and patching orders.
+//
+// Unset fields are omitted from the request body. This matters for
+// [OrdersService.Patch]: the server applies every key that is present, and a
+// null collection (items, tags, customProperties, validationErrors) empties
+// it. As a consequence Patch cannot clear a field or a collection; the server
+// ignores null scalars on PATCH anyway.
 type OrderType struct {
 	// Order number in source system
 	ClientOrderNumber string `json:"clientOrderNumber,omitempty"`
@@ -629,9 +635,9 @@ type OrderType struct {
 	// Order payment method
 	PaymentMethod string `json:"paymentMethod,omitempty"`
 	// Order creation date, Y-m-d H:i:s
-	OrderDate string `json:"orderDate"`
+	OrderDate string `json:"orderDate,omitempty"`
 	// Date when order should be fulfilled in warehouse
-	ExecutionDate string `json:"executionDate"`
+	ExecutionDate string `json:"executionDate,omitempty"`
 	// Order carrier name
 	Carrier string `json:"carrier,omitempty"`
 	// Order courier info
@@ -645,7 +651,7 @@ type OrderType struct {
 	// Delivery address contact phone
 	DeliveryPhone string `json:"deliveryPhone,omitempty"`
 	// Delivery address contact email
-	DeliveryEmail string `json:"deliveryEmail"`
+	DeliveryEmail string `json:"deliveryEmail,omitempty"`
 	// Delivery address street
 	DeliveryStreet string `json:"deliveryStreet,omitempty"`
 	// Delivery address post code
@@ -667,15 +673,15 @@ type OrderType struct {
 	// Warehouse ID
 	DepotID string `json:"depotId,omitempty"`
 	// Order Cash On Delivery Amount
-	CodAmount *Money `json:"codAmount"`
+	CodAmount *Money `json:"codAmount,omitempty"`
 	// Shipment price
-	ShipmentPrice *Money `json:"shipmentPrice"`
+	ShipmentPrice *Money `json:"shipmentPrice,omitempty"`
 	// Shipment price net
-	ShipmentPriceNet *Money `json:"shipmentPriceNet"`
+	ShipmentPriceNet *Money `json:"shipmentPriceNet,omitempty"`
 	// discount value
-	Discount *Money `json:"discount"`
+	Discount *Money `json:"discount,omitempty"`
 	// Order items
-	Items []*OrderItemType `json:"items"`
+	Items []*OrderItemType `json:"items,omitempty"`
 	// Order total gross price
 	PriceGross string `json:"priceGross,omitempty"`
 	// Order total net price
@@ -720,14 +726,14 @@ type OrderType struct {
 	NumberOfPackages       string `json:"numberOfPackages,omitempty"`
 	DeliveryConfiguration  any    `json:"deliveryConfiguration,omitempty"`
 	// Payment transaction ID
-	PaymentTransactionID string              `json:"paymentTransactionId"`
-	CustomProperties     []*UnstructuredType `json:"customProperties"`
+	PaymentTransactionID string              `json:"paymentTransactionId,omitempty"`
+	CustomProperties     []*UnstructuredType `json:"customProperties,omitempty"`
 	// Date when order should be send
-	ExecutionDueDate string `json:"executionDueDate"`
+	ExecutionDueDate string `json:"executionDueDate,omitempty"`
 	// Tags
-	Tags []string `json:"tags"`
+	Tags []string `json:"tags,omitempty"`
 	// Validation errors
-	ValidationErrors []*UnstructuredType `json:"validationErrors"`
+	ValidationErrors []*UnstructuredType `json:"validationErrors,omitempty"`
 	RejectionReason  string              `json:"rejectionReason,omitempty"`
 }
 

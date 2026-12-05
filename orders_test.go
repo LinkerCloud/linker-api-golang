@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/linkercloud/linker-api-golang/internal/testutil"
@@ -214,5 +215,34 @@ func TestOrderType_jsonRoundTrip(t *testing.T) {
 	}
 	if decoded.ClientOrderNumber != orig.ClientOrderNumber {
 		t.Errorf("round-trip: got %q, want %q", decoded.ClientOrderNumber, orig.ClientOrderNumber)
+	}
+}
+
+// PATCH must send only the fields the caller set. The server applies every
+// present key; a null collection empties it (items, tags, custom properties).
+func TestOrdersService_Patch_sendsOnlySetFields(t *testing.T) {
+	var raw map[string]json.RawMessage
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		testutil.AssertMethod(t, r, http.MethodPatch)
+		testutil.DecodeBody(t, r, &raw)
+		testutil.RespondJSON(t, w, http.StatusCreated, map[string]any{})
+	})
+	if _, err := c.Orders.Patch(context.Background(), "1", models.OrderType{DeliveryCity: "Kraków"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(raw) != 1 || string(raw["deliveryCity"]) != `"Kraków"` {
+		t.Errorf("PATCH body: want only deliveryCity, got %v", raw)
+	}
+}
+
+func TestOrderItemType_omitsUnsetCollections(t *testing.T) {
+	b, err := json.Marshal(models.OrderItemType{SKU: "S"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"serial_numbers", "custom_properties", "source_data", "batch_numbers"} {
+		if strings.Contains(string(b), `"`+k+`"`) {
+			t.Errorf("item body contains unset %s: %s", k, b)
+		}
 	}
 }
