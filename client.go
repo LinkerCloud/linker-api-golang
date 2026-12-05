@@ -17,8 +17,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -82,6 +84,7 @@ type clientConfig struct {
 	timeout         time.Duration
 	maxResponseSize int64
 	timeoutSet      bool
+	allowInsecure   bool
 }
 
 // WithHTTPClient sets a custom [http.Client] to use for all requests.
@@ -101,6 +104,15 @@ func WithTimeout(d time.Duration) Option {
 // Responses larger than this are truncated. Defaults to 10 MB.
 func WithMaxResponseSize(n int64) Option {
 	return func(cfg *clientConfig) { cfg.maxResponseSize = n }
+}
+
+// WithInsecureHTTP allows the API key to be sent over plain HTTP to hosts
+// other than loopback. Without it, a client whose base URL is http:// and not
+// a loopback address refuses to send requests, so that the key never travels
+// in cleartext by accident. Use it only on trusted networks, e.g. an
+// in-cluster service URL.
+func WithInsecureHTTP() Option {
+	return func(cfg *clientConfig) { cfg.allowInsecure = true }
 }
 
 // New creates a new [Client] targeting the given baseURL and authenticating
@@ -128,18 +140,17 @@ func New(baseURL, apiKey string, opts ...Option) *Client {
 
 	base := strings.TrimRight(baseURL, "/")
 
-	var transport http.RoundTripper
+	// Wrap the caller-supplied transport (or the default one) so the API key is
+	// injected, but only into requests addressed to the configured base URL.
+	transport := &authTransport{
+		apiKey:        apiKey,
+		allowInsecure: cfg.allowInsecure,
+	}
 	if cfg.httpClient != nil {
-		// Wrap the caller-supplied transport so the API key is always injected.
-		transport = &authTransport{
-			apiKey: apiKey,
-			inner:  cfg.httpClient.Transport,
-		}
-	} else {
-		transport = &authTransport{
-			apiKey: apiKey,
-			inner:  http.DefaultTransport,
-		}
+		transport.inner = cfg.httpClient.Transport
+	}
+	if u, err := url.Parse(base); err == nil {
+		transport.scheme, transport.host = normalizedOrigin(u)
 	}
 
 	hc := &http.Client{
@@ -175,17 +186,67 @@ func New(baseURL, apiKey string, opts ...Option) *Client {
 	return c
 }
 
-// authTransport injects the Linker Cloud API key header on every outbound request.
+// authTransport injects the Linker Cloud API key header into requests whose
+// scheme and host match the client's base URL. Requests to any other origin,
+// such as a redirect to another host or a downgrade from https to http, are
+// sent without the key.
 type authTransport struct {
-	apiKey string
-	inner  http.RoundTripper
+	apiKey        string
+	scheme        string // lower-case scheme of the base URL
+	host          string // lower-case host:port of the base URL, port always set
+	allowInsecure bool
+	inner         http.RoundTripper // nil means http.DefaultTransport
 }
 
 func (t *authTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	inner := t.inner
+	if inner == nil {
+		inner = http.DefaultTransport
+	}
+
+	scheme, host := normalizedOrigin(req.URL)
+	if t.host == "" || scheme != t.scheme || host != t.host {
+		return inner.RoundTrip(req)
+	}
+	if scheme == "http" && !t.allowInsecure && !isLoopback(req.URL.Hostname()) {
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, errInsecureHTTP
+	}
+
 	// Clone the request to avoid mutating the original (required by RoundTripper contract).
 	clone := req.Clone(req.Context())
 	clone.Header.Set(headerAPIKey, t.apiKey)
-	return t.inner.RoundTrip(clone)
+	return inner.RoundTrip(clone)
+}
+
+var errInsecureHTTP = errors.New("linkercloud: refusing to send the API key over plain HTTP to a non-loopback host; use an https:// base URL or WithInsecureHTTP")
+
+// normalizedOrigin returns the lower-case scheme and host:port of u, filling in
+// the default port for http and https.
+func normalizedOrigin(u *url.URL) (scheme, host string) {
+	scheme = strings.ToLower(u.Scheme)
+	hostname := strings.ToLower(u.Hostname())
+	port := u.Port()
+	if port == "" {
+		switch scheme {
+		case "https":
+			port = "443"
+		case "http":
+			port = "80"
+		}
+	}
+	return scheme, net.JoinHostPort(hostname, port)
+}
+
+// isLoopback reports whether hostname is "localhost" or a loopback IP address.
+func isLoopback(hostname string) bool {
+	if strings.EqualFold(hostname, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(hostname)
+	return ip != nil && ip.IsLoopback()
 }
 
 // doRequest is the single HTTP choke-point used by all services.
