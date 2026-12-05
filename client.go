@@ -291,6 +291,9 @@ func decodeResult(respBody []byte, result any) error {
 // status code and raw body of a 2xx response. Non-2xx responses are returned
 // as an [*APIError].
 func (c *Client) send(ctx context.Context, method, path string, params url.Values, body any) (int, []byte, error) {
+	if err := checkPath(path); err != nil {
+		return 0, nil, err
+	}
 	u := c.baseURL + path
 	if len(params) > 0 {
 		u += "?" + params.Encode()
@@ -372,6 +375,18 @@ var userAgent = func() string {
 	}
 	return ua
 }()
+
+// checkPath rejects request paths with empty, "." or ".." segments. They come
+// from empty or dot-only IDs (e.g. Orders.Get(ctx, "")) and would address a
+// different resource: "/orders/" is redirected to the order list.
+func checkPath(path string) error {
+	for _, seg := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+		if seg == "" || seg == "." || seg == ".." {
+			return fmt.Errorf("linkercloud: invalid request path %q: empty or dot-only ID", path)
+		}
+	}
+	return nil
+}
 
 const maxRetryAfter = 30 * time.Second
 

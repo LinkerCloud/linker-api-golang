@@ -53,7 +53,7 @@ func TestNew_withCustomHTTPClient(t *testing.T) {
 		}),
 	}
 	c := New(srv.URL, "key", WithHTTPClient(custom))
-	if err := c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil); err != nil {
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !viaCustom {
@@ -70,7 +70,7 @@ func TestDoRequest_setsUserAgent(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		got = r.Header.Get("User-Agent")
 	})
-	_ = c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil)
+	_ = c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, nil)
 	if !strings.HasPrefix(got, "linker-api-golang") {
 		t.Errorf("User-Agent: got %q", got)
 	}
@@ -110,7 +110,7 @@ func TestDoRequest_decodesJSONResponse(t *testing.T) {
 
 	c := New(srv.URL, "key")
 	var got payload
-	if err := c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, &got); err != nil {
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, &got); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if got.Name != "hello" {
@@ -138,7 +138,7 @@ func TestDoRequest_returnsAPIErrorOnNon2xx(t *testing.T) {
 			defer srv.Close()
 
 			c := New(srv.URL, "key")
-			err := c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil)
+			err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, nil)
 			if err == nil {
 				t.Fatal("expected error, got nil")
 			}
@@ -161,7 +161,7 @@ func TestIsNotFound(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, "key")
-	err := c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil)
+	err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, nil)
 
 	if !IsNotFound(err) {
 		t.Errorf("IsNotFound: got false, want true for err=%v", err)
@@ -184,7 +184,7 @@ func TestDoRequest_encodesRequestBody(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, "key")
-	if err := c.doRequest(context.Background(), http.MethodPost, "/", nil, payload{Value: 42}, nil); err != nil {
+	if err := c.doRequest(context.Background(), http.MethodPost, "/x", nil, payload{Value: 42}, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -203,7 +203,7 @@ func TestDoRequest_appendsQueryParams(t *testing.T) {
 
 	c := New(srv.URL, "key")
 	params := url.Values{"limit": {"50"}, "filters[order_status]": {"Y"}}
-	if err := c.doRequest(context.Background(), http.MethodGet, "/", params, nil, nil); err != nil {
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", params, nil, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -404,5 +404,32 @@ func TestNew_explicitTimeoutOverridesClient(t *testing.T) {
 	c := New("https://example.com", "key", WithHTTPClient(custom), WithTimeout(5*time.Second))
 	if c.httpClient.Timeout != 5*time.Second {
 		t.Errorf("Timeout: got %v, want 5s", c.httpClient.Timeout)
+	}
+}
+
+func TestService_rejectsEmptyAndDotIDs(t *testing.T) {
+	var calls int
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Write([]byte(`{}`))
+	})
+	ctx := context.Background()
+	for _, id := range []string{"", ".", ".."} {
+		if _, err := c.Orders.Get(ctx, id); err == nil || !strings.Contains(err.Error(), "invalid request path") {
+			t.Errorf("Orders.Get(%q): want invalid path error, got %v", id, err)
+		}
+		if err := c.Orders.Cancel(ctx, id); err == nil {
+			t.Errorf("Orders.Cancel(%q): want error", id)
+		}
+		if err := c.OrderTransitions.Apply(ctx, "1", id); err == nil {
+			t.Errorf("OrderTransitions.Apply(1, %q): want error", id)
+		}
+	}
+	// IDs containing slashes are escaped, not rejected.
+	if _, err := c.Orders.Get(ctx, "a/b"); err != nil {
+		t.Errorf("Orders.Get(a/b): %v", err)
+	}
+	if calls != 1 {
+		t.Errorf("want exactly 1 request to reach the server, got %d", calls)
 	}
 }
