@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -187,8 +188,67 @@ func TestClient_maxResponseSize(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error from truncated response, got nil")
 	}
-	if !strings.Contains(err.Error(), "decode response") {
-		t.Errorf("expected JSON decode error, got: %v", err)
+	if !strings.Contains(err.Error(), "exceeds 16 bytes") {
+		t.Errorf("expected size-limit error, got: %v", err)
+	}
+}
+
+// A body cut at the limit could be a valid JSON prefix and decode "successfully".
+func TestClient_maxResponseSize_noSilentPrefixDecode(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`12345678901234567890`))
+	})
+	c.maxResponseSize = 5
+	var n int64
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, &n); err == nil {
+		t.Fatalf("expected size-limit error, decoded %d", n)
+	}
+}
+
+func TestClient_maxResponseSize_exactlyAtLimit(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"a":"bc"}`)) // 10 bytes
+	})
+	c.maxResponseSize = 10
+	var out map[string]string
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, &out); err != nil {
+		t.Fatalf("body of exactly the limit must succeed: %v", err)
+	}
+}
+
+func TestClient_maxResponseSize_maxInt64(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"a":"b"}`))
+	})
+	c.maxResponseSize = math.MaxInt64
+	var out map[string]string
+	if err := c.doRequest(context.Background(), http.MethodGet, "/x", nil, nil, &out); err != nil || out["a"] != "b" {
+		t.Fatalf("got %v, %v", out, err)
+	}
+}
+
+func TestWithMaxResponseSize_nonPositiveKeepsDefault(t *testing.T) {
+	for _, n := range []int64{0, -1} {
+		c := New("https://api-example.linker.shop", "k", WithMaxResponseSize(n))
+		if c.maxResponseSize != defaultMaxResponseSize {
+			t.Errorf("WithMaxResponseSize(%d): got %d, want default", n, c.maxResponseSize)
+		}
+	}
+}
+
+func TestClient_retryAfterContextErrorPropagates(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", "10")
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	err := c.doRequest(ctx, http.MethodGet, "/x", nil, nil, nil)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("want context.DeadlineExceeded, got: %v", err)
+	}
+	if !IsTooManyRequests(err) {
+		t.Errorf("want IsTooManyRequests, got: %v", err)
 	}
 }
 

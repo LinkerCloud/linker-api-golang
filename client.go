@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/url"
@@ -101,9 +102,14 @@ func WithTimeout(d time.Duration) Option {
 }
 
 // WithMaxResponseSize sets the maximum response body size in bytes.
-// Responses larger than this are truncated. Defaults to 10 MB.
+// A response larger than this fails with an error instead of being decoded.
+// Defaults to 10 MB; zero or negative values keep the default.
 func WithMaxResponseSize(n int64) Option {
-	return func(cfg *clientConfig) { cfg.maxResponseSize = n }
+	return func(cfg *clientConfig) {
+		if n > 0 {
+			cfg.maxResponseSize = n
+		}
+	}
 }
 
 // WithInsecureHTTP allows the API key to be sent over plain HTTP to hosts
@@ -295,16 +301,27 @@ func (c *Client) doRequest(ctx context.Context, method, path string, params url.
 			return fmt.Errorf("linkercloud: execute request: %w", err)
 		}
 
-		respBody, err := io.ReadAll(io.LimitReader(resp.Body, c.maxResponseSize))
+		// Read one byte more than the limit so an oversized body is detected
+		// instead of being decoded as if it were complete.
+		readLimit := c.maxResponseSize
+		if readLimit < math.MaxInt64 {
+			readLimit++
+		}
+		respBody, err := io.ReadAll(io.LimitReader(resp.Body, readLimit))
 		resp.Body.Close()
 		if err != nil {
 			return fmt.Errorf("linkercloud: read response body: %w", err)
+		}
+		if int64(len(respBody)) > c.maxResponseSize {
+			return fmt.Errorf("linkercloud: response body exceeds %d bytes (HTTP %d); raise the limit with WithMaxResponseSize", c.maxResponseSize, resp.StatusCode)
 		}
 
 		// On 429, retry once after honouring Retry-After.
 		if resp.StatusCode == http.StatusTooManyRequests && attempt == 0 {
 			if err := sleepRetryAfter(ctx, resp.Header); err != nil {
-				return newAPIError(resp.StatusCode, respBody)
+				// Keep both causes: errors.Is(err, ctx.Err()) and
+				// errors.As(err, **APIError) / IsTooManyRequests work.
+				return fmt.Errorf("linkercloud: waiting to retry after HTTP 429: %w (last response: %w)", err, newAPIError(resp.StatusCode, respBody))
 			}
 			continue
 		}
