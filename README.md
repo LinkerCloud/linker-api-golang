@@ -247,9 +247,6 @@ Model types in the [`models/`](models/) package were generated from the Linker C
 
 These calls still do not match what the server sends or accepts. Fixing them changes Go types, so they are pending:
 
-- `Packing.GetContainers` and `GetMaterials` return empty structs (the server returns a list envelope).
-- `Shipments.Create` fails to decode a successful response (`packages` are objects).
-- `Orders.MarkPicked`: `PickedContainers` must be a list of containers, each a list of items, on the server; the client sends a flat list.
 - `Stock.UpdateProductStocks` with `PublishStocks` set fails with 500 on the server.
 - `Orders.Patch` cannot clear a field or a collection (unset fields are omitted on purpose; see `models.OrderType`).
 

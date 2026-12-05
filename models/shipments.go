@@ -46,8 +46,10 @@ type CreateShipmentsRequest struct {
 
 // CreateShipmentsResponse is the response from POST /deliveries.
 type CreateShipmentsResponse struct {
-	LastID   string   `json:"last_id"`
-	Packages []string `json:"packages"`
+	// LastID is the id of the last delivery created.
+	LastID string `json:"last_id"`
+	// Packages are all deliveries of the order after the call.
+	Packages []*ExternalDeliveryID `json:"packages"`
 }
 
 // CancelPackagesRequest is the request body for PATCH /deliveries/{id}.

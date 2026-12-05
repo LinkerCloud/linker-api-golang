@@ -245,7 +245,7 @@ type Order struct {
 // naming conventions for read vs write operations.
 // See [Order] for the camelCase variant returned by read operations.
 // Order2 is the snake_case order entity. The server returns it from
-// [OrdersService.MarkPicked] and the tracking-number endpoints; the other
+// OrdersService.MarkPicked and the tracking-number endpoints; the other
 // order endpoints use [Order].
 type Order2 struct {
 	ExternalID            string   `json:"external_id,omitempty"`
@@ -579,9 +579,21 @@ type OrderItemType struct {
 }
 
 // OrderMaterial is a Linker Cloud API resource.
+// OrderMaterial is a packing material used for an order, as returned by
+// PackingService.GetMaterials.
 type OrderMaterial struct {
-	CreatedAt string `json:"created_at,omitempty"`
-	UpdatedAt string `json:"updated_at,omitempty"`
+	ID                 string     `json:"id,omitempty"`
+	UUID               string     `json:"uuid,omitempty"`
+	Reference          string     `json:"reference,omitempty"`
+	ContainerReference string     `json:"container_reference,omitempty"`
+	Quantity           *float64   `json:"quantity,omitempty"`
+	Weight             *float64   `json:"weight,omitempty"`
+	Width              *float64   `json:"width,omitempty"`
+	Height             *float64   `json:"height,omitempty"`
+	Depth              *float64   `json:"depth,omitempty"`
+	Material           JSONObject `json:"material,omitempty"`
+	CreatedAt          string     `json:"created_at,omitempty"`
+	UpdatedAt          string     `json:"updated_at,omitempty"`
 }
 
 // OrderProject is the depot/project (client facility) associated with an order.
@@ -610,7 +622,7 @@ type OrderReturn struct {
 // OrderType is the request body for creating, updating and patching orders.
 //
 // Unset fields are omitted from the request body. This matters for
-// [OrdersService.Patch]: the server applies every key that is present, and a
+// OrdersService.Patch: the server applies every key that is present, and a
 // null collection (items, tags, customProperties, validationErrors) empties
 // it. As a consequence Patch cannot clear a field or a collection; the server
 // ignores null scalars on PATCH anyway.
@@ -757,13 +769,17 @@ type MarkPickedRequest struct {
 	Tags string `json:"tags,omitempty"`
 	// WZNumberWMS is the WMS goods-dispatch reference number.
 	WZNumberWMS string `json:"WZnumberWMS,omitempty"`
-	// PickedContainers is the list of picked items/containers.
+	// PickedContainers lists the picked containers, each with its items.
 	PickedContainers []PickedContainer `json:"pickedContainers,omitempty"`
 }
 
 // PickedContainer is a single picked item within a [MarkPickedRequest].
-type PickedContainer struct {
-	// Name of the container/item (defaults to SKU if not provided).
+// PickedContainer is one picked container: the list of items picked into it.
+type PickedContainer []PickedItem
+
+// PickedItem is one picked item in a [PickedContainer].
+type PickedItem struct {
+	// Name of the item (defaults to SKU if not provided).
 	Name string `json:"name,omitempty"`
 	// SKU of the picked product (required).
 	SKU string `json:"sku"`

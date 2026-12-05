@@ -10,20 +10,20 @@ import (
 )
 
 func TestShipmentsService_Create(t *testing.T) {
-	want := models.CreateShipmentsResponse{LastID: "del-1", Packages: []string{"del-1"}}
-
+	body := readFixture(t, "deliveries_create.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
 		testutil.AssertPath(t, r, "/public-api/v1/deliveries")
-		testutil.RespondJSON(t, w, http.StatusCreated, want)
+		w.WriteHeader(http.StatusCreated)
+		w.Write(body)
 	})
 
 	got, err := c.Shipments.Create(context.Background(), models.CreateShipmentsRequest{IDs: []string{"1"}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got.LastID != "del-1" {
-		t.Errorf("LastID: got %q, want %q", got.LastID, "del-1")
+	if got.LastID != "DLV-2" || len(got.Packages) != 2 || got.Packages[1].ID != "DLV-2" || got.Packages[0].OperatorsData[0].PackageID != "PKG-1" {
+		t.Errorf("response: %+v", got)
 	}
 }
 

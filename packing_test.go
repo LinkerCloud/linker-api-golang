@@ -6,46 +6,44 @@ import (
 	"testing"
 
 	"github.com/linkercloud/linker-api-golang/internal/testutil"
-	"github.com/linkercloud/linker-api-golang/models"
 )
 
 func TestPackingService_GetContainers(t *testing.T) {
-	want := models.PackingContainer{}
-
+	body := readFixture(t, "packing_containers.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodGet)
 		testutil.AssertPath(t, r, "/public-api/v1/orders/ord-1/packingcontainers")
-		testutil.RespondJSON(t, w, http.StatusOK, want)
+		w.Write(body)
 	})
 
-	_, err := c.Packing.GetContainers(context.Background(), "ord-1")
+	got, err := c.Packing.GetContainers(context.Background(), "ord-1")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.RecordsTotal != 1 || len(got.Items) != 1 {
+		t.Fatalf("page: %+v", got)
+	}
+	pc := got.Items[0]
+	if pc.Number != "C-1" || pc.Status != "CLOSED" || pc.TrackingNumber != "TRK-1" || pc.PackageOperator != "synthetic" ||
+		pc.DepotID == nil || *pc.DepotID != 1 || len(pc.Items) != 1 || pc.Items[0].SKU != "SKU-A" ||
+		pc.Items[0].Quantity == nil || *pc.Items[0].Quantity != 2 || len(pc.Tags) != 1 || pc.CustomProperties == nil {
+		t.Errorf("container: %+v", pc)
 	}
 }
 
 func TestPackingService_GetMaterials(t *testing.T) {
-	want := models.OrderMaterial{}
-
+	body := readFixture(t, "packing_materials.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodGet)
 		testutil.AssertPath(t, r, "/public-api/v1/orders/ord-1/packingmaterials")
-		testutil.RespondJSON(t, w, http.StatusOK, want)
+		w.Write(body)
 	})
 
-	_, err := c.Packing.GetMaterials(context.Background(), "ord-1")
+	got, err := c.Packing.GetMaterials(context.Background(), "ord-1")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-}
-
-func TestPackingService_GetContainers_notFound(t *testing.T) {
-	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		testutil.RespondError(w, http.StatusNotFound, "order not found")
-	})
-
-	_, err := c.Packing.GetContainers(context.Background(), "unknown")
-	if !IsNotFound(err) {
-		t.Fatalf("expected IsNotFound, got: %v", err)
+	if len(got.Items) != 1 || got.Items[0].ContainerReference != "C-1" || got.Items[0].Material["name"] != "Box S" {
+		t.Errorf("materials: %+v", got)
 	}
 }

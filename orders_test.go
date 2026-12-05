@@ -312,3 +312,28 @@ func TestOrdersService_Get_serverShapedOrder(t *testing.T) {
 		t.Errorf("decoded order: %+v", o)
 	}
 }
+
+// The server iterates pickedContainers as a list of containers, each a list
+// of items.
+func TestOrdersService_MarkPicked_containerShape(t *testing.T) {
+	var raw struct {
+		PickedContainers [][]map[string]any `json:"pickedContainers"`
+	}
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		testutil.DecodeBody(t, r, &raw)
+		w.Write([]byte(`{}`))
+	})
+	_, err := c.Orders.MarkPicked(context.Background(), models.MarkPickedRequest{
+		Number: "SYN-1",
+		PickedContainers: []models.PickedContainer{
+			{{SKU: "SKU-A", Quantity: 2}, {SKU: "SKU-B", Quantity: 1}},
+			{{SKU: "SKU-C", Quantity: 5, Name: "box"}},
+		},
+	})
+	if err != nil {
+		t.Fatalf("MarkPicked: %v", err)
+	}
+	if len(raw.PickedContainers) != 2 || len(raw.PickedContainers[0]) != 2 || raw.PickedContainers[1][0]["sku"] != "SKU-C" {
+		t.Errorf("pickedContainers sent: %+v", raw.PickedContainers)
+	}
+}

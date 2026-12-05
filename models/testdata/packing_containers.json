@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "id": "000000000000000000000301",
+      "uuid": "00000000-0000-4000-8000-000000000301",
+      "reference": "0000001/TEST/26",
+      "number": "C-1",
+      "status": "CLOSED",
+      "items": [{"id": "000000000000000000000401", "name": "Synthetic item", "sku": "SKU-A", "quantity": 2, "ok_quantity": 2, "weight": 0.4, "custom_properties": [], "invoiced": false}],
+      "tags": [{"id": "000000000000000000000501", "tag": "fragile"}],
+      "tracking_number": "TRK-1",
+      "package_operator": "synthetic",
+      "weight": 1.2,
+      "width": 30,
+      "label_index": 0,
+      "custom_properties": [],
+      "depot_id": 1,
+      "created_at": "2026-12-01T10:00:00+01:00"
+    }
+  ],
+  "recordsTotal": 1,
+  "recordsFiltered": 1
+}

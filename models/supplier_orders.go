@@ -223,7 +223,7 @@ type SupplierType struct {
 }
 
 // SupplierOrderConfirmation is the request body of
-// POST /public-api/v1/supplierorders/confirms ([SupplierOrdersService.Confirm]).
+// POST /public-api/v1/supplierorders/confirms (SupplierOrdersService.Confirm).
 type SupplierOrderConfirmation struct {
 	// OrderNumber is the Linker number of the supplier order (required).
 	OrderNumber string `json:"orderNumber"`
@@ -248,7 +248,7 @@ type SupplierOrderConfirmationItem struct {
 }
 
 // DeliveryDocument is a delivery document (goods received note) for a
-// supplier order, as returned by [SupplierOrdersService.Confirm].
+// supplier order, as returned by SupplierOrdersService.Confirm.
 type DeliveryDocument struct {
 	ID             string                  `json:"id,omitempty"`
 	RequestID      string                  `json:"request_id,omitempty"`

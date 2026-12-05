@@ -100,3 +100,20 @@ func TestDecode_parcelWMSIdNumberOrString(t *testing.T) {
 		t.Error("want error for object wmsId")
 	}
 }
+
+func TestJSONObject(t *testing.T) {
+	cases := map[string]int{`{"a":1}`: 1, `[]`: 0, `{}`: 0}
+	for in, n := range cases {
+		var o JSONObject
+		if err := json.Unmarshal([]byte(in), &o); err != nil || len(o) != n || o == nil {
+			t.Errorf("%s: got %v, %v", in, o, err)
+		}
+	}
+	var o JSONObject
+	if err := json.Unmarshal([]byte(`null`), &o); err != nil || o != nil {
+		t.Errorf("null: got %v, %v", o, err)
+	}
+	if err := json.Unmarshal([]byte(`[1]`), &o); err == nil {
+		t.Error("non-empty array: want error")
+	}
+}
