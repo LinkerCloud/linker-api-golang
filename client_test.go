@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -38,10 +39,40 @@ func TestNew_withTimeout(t *testing.T) {
 }
 
 func TestNew_withCustomHTTPClient(t *testing.T) {
-	custom := &http.Client{Timeout: 10 * time.Second}
-	c := New("https://api-example.linker.shop", "key", WithHTTPClient(custom))
-	if c.httpClient == nil {
-		t.Fatal("httpClient is nil")
+	var viaCustom bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+
+	custom := &http.Client{
+		Timeout: 10 * time.Second,
+		Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+			viaCustom = true
+			return http.DefaultTransport.RoundTrip(r)
+		}),
+	}
+	c := New(srv.URL, "key", WithHTTPClient(custom))
+	if err := c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !viaCustom {
+		t.Error("request did not go through the custom client's transport")
+	}
+}
+
+type roundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestDoRequest_setsUserAgent(t *testing.T) {
+	var got string
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
+	})
+	_ = c.doRequest(context.Background(), http.MethodGet, "/", nil, nil, nil)
+	if !strings.HasPrefix(got, "linker-api-golang") {
+		t.Errorf("User-Agent: got %q", got)
 	}
 }
 
@@ -57,7 +88,9 @@ func TestAuthTransport_injectsAPIKey(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, wantKey)
-	_ = c.doRequest(context.Background(), http.MethodGet, "/test", nil, nil, nil)
+	if err := c.doRequest(context.Background(), http.MethodGet, "/test", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if gotKey != wantKey {
 		t.Errorf("apikey header: got %q, want %q", gotKey, wantKey)
@@ -151,7 +184,9 @@ func TestDoRequest_encodesRequestBody(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, "key")
-	_ = c.doRequest(context.Background(), http.MethodPost, "/", nil, payload{Value: 42}, nil)
+	if err := c.doRequest(context.Background(), http.MethodPost, "/", nil, payload{Value: 42}, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if gotBody.Value != 42 {
 		t.Errorf("body value: got %d, want 42", gotBody.Value)
@@ -167,11 +202,13 @@ func TestDoRequest_appendsQueryParams(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, "key")
-	params := buildParams(map[string]string{"limit": "50", "offset": "0"})
-	_ = c.doRequest(context.Background(), http.MethodGet, "/", params, nil, nil)
+	params := url.Values{"limit": {"50"}, "filters[order_status]": {"Y"}}
+	if err := c.doRequest(context.Background(), http.MethodGet, "/", params, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-	if gotQuery == "" {
-		t.Error("expected query string to be set")
+	if want := "filters%5Border_status%5D=Y&limit=50"; gotQuery != want {
+		t.Errorf("query: got %q, want %q", gotQuery, want)
 	}
 }
 

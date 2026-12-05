@@ -24,6 +24,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -35,6 +36,8 @@ const (
 	headerAPIKey           = "apikey"
 	headerAccept           = "Accept"
 	headerContentType      = "Content-Type"
+	headerUserAgent        = "User-Agent"
+	modulePath             = "github.com/linkercloud/linker-api-golang"
 	contentTypeJSON        = "application/json"
 )
 
@@ -313,6 +316,7 @@ func (c *Client) send(ctx context.Context, method, path string, params url.Value
 			return 0, nil, fmt.Errorf("linkercloud: build request: %w", err)
 		}
 		req.Header.Set(headerAccept, contentTypeJSON)
+		req.Header.Set(headerUserAgent, userAgent)
 		if buf != nil {
 			req.Header.Set(headerContentType, contentTypeJSON)
 		}
@@ -354,6 +358,20 @@ func (c *Client) send(ctx context.Context, method, path string, params url.Value
 	}
 	panic("unreachable")
 }
+
+// userAgent identifies this library, and its version when the consuming
+// binary records one in its build info, e.g. "linker-api-golang/v0.1.0".
+var userAgent = func() string {
+	ua := "linker-api-golang"
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range bi.Deps {
+			if dep.Path == modulePath && dep.Version != "" {
+				return ua + "/" + dep.Version
+			}
+		}
+	}
+	return ua
+}()
 
 const maxRetryAfter = 30 * time.Second
 
@@ -414,19 +432,4 @@ func newAPIError(statusCode int, body []byte) *APIError {
 		apiErr.Message = parsed.Message
 	}
 	return apiErr
-}
-
-// buildParams builds a [url.Values] from a map, keeping it nil when empty.
-// Convenience helper used by services.
-func buildParams(kv map[string]string) url.Values {
-	if len(kv) == 0 {
-		return nil
-	}
-	v := make(url.Values, len(kv))
-	for k, val := range kv {
-		if val != "" {
-			v.Set(k, val)
-		}
-	}
-	return v
 }

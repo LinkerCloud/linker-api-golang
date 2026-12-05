@@ -67,10 +67,12 @@ func AssertQuery(t *testing.T, r *http.Request, key, want string) {
 	}
 }
 
-// DecodeBody decodes the JSON request body into dst.
+// DecodeBody decodes the JSON request body into dst. It reports a failure
+// with t.Errorf, not t.Fatalf: handlers run on the server's goroutine, where
+// FailNow must not be called.
 func DecodeBody(t *testing.T, r *http.Request, dst any) {
 	t.Helper()
 	if err := json.NewDecoder(r.Body).Decode(dst); err != nil {
-		t.Fatalf("testutil: decode request body: %v", err)
+		t.Errorf("testutil: decode request body: %v", err)
 	}
 }
