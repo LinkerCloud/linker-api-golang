@@ -127,39 +127,39 @@ type SupplierOrderItem struct {
 
 // SupplierOrderItemType is a Linker Cloud API resource.
 type SupplierOrderItemType struct {
-	ID                 string  `json:"id,omitempty"`
-	ExternalID         string  `json:"externalId,omitempty"`
-	ProductExternalID  string  `json:"productExternalID,omitempty"`
-	VariantExternalID  string  `json:"variantExternalID,omitempty"`
-	VATCode            string  `json:"vatCode,omitempty"`
-	Ordered            int64   `json:"ordered"`
+	ID                 string   `json:"id,omitempty"`
+	ExternalID         string   `json:"externalId,omitempty"`
+	ProductExternalID  string   `json:"productExternalID,omitempty"`
+	VariantExternalID  string   `json:"variantExternalID,omitempty"`
+	VATCode            string   `json:"vatCode,omitempty"`
+	Ordered            int64    `json:"ordered"`
 	PriceGross         *float64 `json:"priceGross,omitempty"`
 	PriceNet           *float64 `json:"priceNet,omitempty"`
-	Converter          string  `json:"converter,omitempty"`
-	Unit               string  `json:"unit,omitempty"`
+	Converter          string   `json:"converter,omitempty"`
+	Unit               string   `json:"unit,omitempty"`
 	Margin             *float64 `json:"margin,omitempty"`
-	Description        string  `json:"description,omitempty"`
-	SKU                string  `json:"sku,omitempty"`
-	EAN                string  `json:"ean,omitempty"`
-	Weight             string  `json:"weight,omitempty"`
-	Width              string  `json:"width,omitempty"`
-	Length             string  `json:"length,omitempty"`
-	Depth              string  `json:"depth,omitempty"`
-	Category           string  `json:"category,omitempty"`
-	ExpirationDate     string  `json:"expirationDate,omitempty"`
-	NetPurchasePrice   string  `json:"netPurchasePrice,omitempty"`
-	GrossPurchasePrice string  `json:"grossPurchasePrice,omitempty"`
-	LotNumber          string  `json:"lotNumber,omitempty"`
-	DamagedQuantity    string  `json:"damagedQuantity,omitempty"`
-	ShippedQuantity    string  `json:"shippedQuantity,omitempty"`
-	SingleBoxQuantity  int64   `json:"singleBoxQuantity"`
-	BoxNumber          string  `json:"boxNumber,omitempty"`
-	IsExpirable        string  `json:"is_expirable,omitempty"`
-	HasBatchNumber     string  `json:"has_batch_number,omitempty"`
-	IsBio              string  `json:"isBio,omitempty"`
-	IsFood             string  `json:"isFood,omitempty"`
-	IsInsert           string  `json:"isInsert,omitempty"`
-	IsFragile          string  `json:"isFragile,omitempty"`
+	Description        string   `json:"description,omitempty"`
+	SKU                string   `json:"sku,omitempty"`
+	EAN                string   `json:"ean,omitempty"`
+	Weight             string   `json:"weight,omitempty"`
+	Width              string   `json:"width,omitempty"`
+	Length             string   `json:"length,omitempty"`
+	Depth              string   `json:"depth,omitempty"`
+	Category           string   `json:"category,omitempty"`
+	ExpirationDate     string   `json:"expirationDate,omitempty"`
+	NetPurchasePrice   string   `json:"netPurchasePrice,omitempty"`
+	GrossPurchasePrice string   `json:"grossPurchasePrice,omitempty"`
+	LotNumber          string   `json:"lotNumber,omitempty"`
+	DamagedQuantity    string   `json:"damagedQuantity,omitempty"`
+	ShippedQuantity    string   `json:"shippedQuantity,omitempty"`
+	SingleBoxQuantity  int64    `json:"singleBoxQuantity"`
+	BoxNumber          string   `json:"boxNumber,omitempty"`
+	IsExpirable        string   `json:"is_expirable,omitempty"`
+	HasBatchNumber     string   `json:"has_batch_number,omitempty"`
+	IsBio              string   `json:"isBio,omitempty"`
+	IsFood             string   `json:"isFood,omitempty"`
+	IsInsert           string   `json:"isInsert,omitempty"`
+	IsFragile          string   `json:"isFragile,omitempty"`
 }
 
 // SupplierOrderType is a Linker Cloud API resource.
@@ -196,9 +196,9 @@ type SupplierOrderType struct {
 	// Order items
 	Items []*SupplierOrderItemType `json:"items"`
 	// Custom properties
-	CustomProperties        []*UnstructuredType `json:"customProperties"`
-	IsConsistent            string              `json:"isConsistent,omitempty"`
-	IsVerified              string              `json:"isVerified,omitempty"`
+	CustomProperties []*UnstructuredType `json:"customProperties"`
+	IsConsistent     string              `json:"isConsistent,omitempty"`
+	IsVerified       string              `json:"isVerified,omitempty"`
 	// Fulfillment Site ID
 	AssignedFulfillmentSite string `json:"assignedFulfillmentSite,omitempty"`
 	// Supplier ID

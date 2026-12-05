@@ -33,6 +33,6 @@ type StockUpdateItemRequest struct {
 // StockUpdateRequest is a Linker Cloud API resource.
 type StockUpdateRequest struct {
 	Items          []*StockUpdateItemRequest `json:"items"`
-	FulfilmentSite string                   `json:"fulfilmentSite,omitempty"`
-	PublishStocks  string                   `json:"publishStocks,omitempty"`
+	FulfilmentSite string                    `json:"fulfilmentSite,omitempty"`
+	PublishStocks  string                    `json:"publishStocks,omitempty"`
 }

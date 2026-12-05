@@ -23,19 +23,19 @@ func TestIntegration_Write_Orders_CreateAndCancel(t *testing.T) {
 	clientOrderNumber := fmt.Sprintf("GO-TEST-%d", time.Now().UnixMilli())
 
 	order := models.OrderType{
-		ClientOrderNumber:  clientOrderNumber,
-		OrderDate:          time.Now().Format("2006-01-02 15:04:05"),
-		ExecutionDate:      time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		ExecutionDueDate:   time.Now().Add(48 * time.Hour).Format("2006-01-02 15:04:05"),
-		DeliveryEmail:      "go-test@example.com",
-		CodAmount:          &models.Money{Amount: "0", Currency: "PLN"},
-		ShipmentPrice:      &models.Money{Amount: "0", Currency: "PLN"},
-		ShipmentPriceNet:   &models.Money{Amount: "0", Currency: "PLN"},
-		Discount:           &models.Money{Amount: "0", Currency: "PLN"},
+		ClientOrderNumber:    clientOrderNumber,
+		OrderDate:            time.Now().Format("2006-01-02 15:04:05"),
+		ExecutionDate:        time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
+		ExecutionDueDate:     time.Now().Add(48 * time.Hour).Format("2006-01-02 15:04:05"),
+		DeliveryEmail:        "go-test@example.com",
+		CodAmount:            &models.Money{Amount: "0", Currency: "PLN"},
+		ShipmentPrice:        &models.Money{Amount: "0", Currency: "PLN"},
+		ShipmentPriceNet:     &models.Money{Amount: "0", Currency: "PLN"},
+		Discount:             &models.Money{Amount: "0", Currency: "PLN"},
 		PaymentTransactionID: "",
-		Tags:               []string{},
-		ValidationErrors:   []*models.UnstructuredType{},
-		CustomProperties:   []*models.UnstructuredType{},
+		Tags:                 []string{},
+		ValidationErrors:     []*models.UnstructuredType{},
+		CustomProperties:     []*models.UnstructuredType{},
 		Items: []*models.OrderItemType{
 			{
 				SKU:              "TEST-SKU",
@@ -83,21 +83,21 @@ func TestIntegration_Write_Products_CreateAndUpdate(t *testing.T) {
 	sku := fmt.Sprintf("GO-TEST-SKU-%d", time.Now().UnixMilli())
 
 	req := models.ProductType{
-		Name:                    "Go Integration Test Product",
-		SKU:                     sku,
-		StorageUnits:            []*models.UnstructuredType{},
-		NameAliases:             []*models.UnstructuredType{},
-		Images:                  []string{},
-		AdditionalCodes:         []*models.UnstructuredType{},
-		IgnoreInWMS:             false,
-		IgnoreWhenPacking:       false,
+		Name:                     "Go Integration Test Product",
+		SKU:                      sku,
+		StorageUnits:             []*models.UnstructuredType{},
+		NameAliases:              []*models.UnstructuredType{},
+		Images:                   []string{},
+		AdditionalCodes:          []*models.UnstructuredType{},
+		IgnoreInWMS:              false,
+		IgnoreWhenPacking:        false,
 		AlwaysAskForSerialNumber: false,
-		HasBatchNumber:          false,
-		IsExpirable:             false,
-		IsBio:                   false,
-		IsFood:                  false,
-		IsInsert:                false,
-		IsFragile:               false,
+		HasBatchNumber:           false,
+		IsExpirable:              false,
+		IsBio:                    false,
+		IsFood:                   false,
+		IsInsert:                 false,
+		IsFragile:                false,
 	}
 
 	created, err := client.Products.Create(ctx, req)

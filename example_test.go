@@ -14,7 +14,7 @@ func ExampleNew() {
 	client := linkercloud.New(
 		"https://api-mycompany.linker.shop",
 		"your-api-key",
-		linkercloud.WithTimeout(10 * time.Second),
+		linkercloud.WithTimeout(10*time.Second),
 	)
 	_ = client
 }

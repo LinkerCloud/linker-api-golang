@@ -12,8 +12,8 @@ type Event struct {
 
 // MarkingStore is a Linker Cloud API resource.
 type MarkingStore struct {
-	ID        *int64                `json:"id,omitempty"`
-	Type      string                `json:"type,omitempty"`
+	ID        *int64                  `json:"id,omitempty"`
+	Type      string                  `json:"type,omitempty"`
 	Arguments []*MarkingStoreArgument `json:"arguments,omitempty"`
 }
 
@@ -26,21 +26,21 @@ type MarkingStoreArgument struct {
 
 // Place is a Linker Cloud API resource.
 type Place struct {
-	ID       *int64       `json:"id,omitempty"`
-	Name     string       `json:"name,omitempty"`
-	Workflow *Workflow    `json:"workflow,omitempty"`
+	ID       *int64        `json:"id,omitempty"`
+	Name     string        `json:"name,omitempty"`
+	Workflow *Workflow     `json:"workflow,omitempty"`
 	Events   []*PlaceEvent `json:"events,omitempty"`
 }
 
 // PlaceEvent is a Linker Cloud API resource.
 type PlaceEvent struct {
-	ID                *int64  `json:"id,omitempty"`
-	OnEnter           *bool   `json:"onEnter,omitempty"`
-	Place             *Place  `json:"place,omitempty"`
-	Event             *Event  `json:"event,omitempty"`
-	Priority          *int64  `json:"priority,omitempty"`
-	ExpressionContent string  `json:"expressionContent,omitempty"`
-	Expression        string  `json:"expression,omitempty"`
+	ID                *int64 `json:"id,omitempty"`
+	OnEnter           *bool  `json:"onEnter,omitempty"`
+	Place             *Place `json:"place,omitempty"`
+	Event             *Event `json:"event,omitempty"`
+	Priority          *int64 `json:"priority,omitempty"`
+	ExpressionContent string `json:"expressionContent,omitempty"`
+	Expression        string `json:"expression,omitempty"`
 }
 
 // SupportedObject is a Linker Cloud API resource.
