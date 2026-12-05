@@ -73,7 +73,7 @@ func TestShipmentsService_GetLabels(t *testing.T) {
 	// "bGFiZWwx" is base64 for "label1", "bGFiZWwy" is base64 for "label2"
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodGet)
-		testutil.AssertPath(t, r, "/public-api/v1/order-1/pkg-1/PDF/parcel-1")
+		testutil.AssertPath(t, r, "/public-api/v1/order-1/pkg-1/pdf/parcel-1")
 		testutil.RespondJSON(t, w, http.StatusOK, []string{"bGFiZWwx", "bGFiZWwy"})
 	})
 
@@ -99,7 +99,7 @@ func TestShipmentsService_GetLabels(t *testing.T) {
 
 func TestShipmentsService_GetLabels_optionalParcelID(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		testutil.AssertPath(t, r, "/public-api/v1/ord/pkg/PNG/")
+		testutil.AssertPath(t, r, "/public-api/v1/ord/pkg/png")
 		testutil.RespondJSON(t, w, http.StatusOK, []string{})
 	})
 
@@ -113,6 +113,19 @@ func TestShipmentsService_GetLabels_optionalParcelID(t *testing.T) {
 	}
 	if len(got) != 0 {
 		t.Errorf("expected empty labels, got %d", len(got))
+	}
+}
+
+// The server compares the format case-sensitively against png/pdf/zpl.
+func TestShipmentsService_GetLabels_formatLowercased(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		testutil.AssertPath(t, r, "/public-api/v1/ord/pkg/zpl")
+		testutil.RespondJSON(t, w, http.StatusOK, []string{})
+	})
+	if _, err := c.Shipments.GetLabels(context.Background(), GetLabelsOptions{
+		OrderID: "ord", PackageID: "pkg", Format: "ZPL",
+	}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }
 

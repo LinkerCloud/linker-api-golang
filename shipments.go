@@ -6,17 +6,20 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/linkercloud/linker-api-golang/models"
 )
 
-// LabelFormat specifies the format for shipment labels.
+// LabelFormat specifies the format for shipment labels. The server accepts
+// lower-case values only; [ShipmentsService.GetLabels] lower-cases whatever
+// it is given.
 type LabelFormat string
 
 const (
-	LabelFormatPNG LabelFormat = "PNG"
-	LabelFormatPDF LabelFormat = "PDF"
-	LabelFormatZPL LabelFormat = "ZPL"
+	LabelFormatPNG LabelFormat = "png"
+	LabelFormatPDF LabelFormat = "pdf"
+	LabelFormatZPL LabelFormat = "zpl"
 )
 
 // GetLabelsOptions specifies the parameters for [ShipmentsService.GetLabels].
@@ -73,10 +76,16 @@ func (s *ShipmentsService) CancelPackages(ctx context.Context, orderID string, r
 // depending on opts.Format).
 func (s *ShipmentsService) GetLabels(ctx context.Context, opts GetLabelsOptions) ([][]byte, error) {
 	// The label endpoint has no resource prefix — the API route is literally
-	// /{orderId}/{packageId}/{format}/{parcelId} under /public-api/v1.
+	// /{orderId}/{packageId}/{format}/{parcelId} under /public-api/v1, with
+	// parcelId optional. A trailing slash for an empty parcelId does not match
+	// the route (the server answers with a redirect), so omit the segment.
 	// The server returns a JSON array of base64-encoded strings.
-	path := fmt.Sprintf("/public-api/v1/%s/%s/%s/%s",
-		url.PathEscape(opts.OrderID), url.PathEscape(opts.PackageID), url.PathEscape(string(opts.Format)), url.PathEscape(opts.ParcelID))
+	format := strings.ToLower(string(opts.Format))
+	path := fmt.Sprintf("/public-api/v1/%s/%s/%s",
+		url.PathEscape(opts.OrderID), url.PathEscape(opts.PackageID), url.PathEscape(format))
+	if opts.ParcelID != "" {
+		path += "/" + url.PathEscape(opts.ParcelID)
+	}
 
 	var encoded []string
 	if err := s.client.doRequest(ctx, http.MethodGet, path, nil, nil, &encoded); err != nil {
