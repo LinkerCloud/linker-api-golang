@@ -129,8 +129,8 @@ type SupplierOrderItem struct {
 type SupplierOrderItemType struct {
 	ID                 string   `json:"id,omitempty"`
 	ExternalID         string   `json:"externalId,omitempty"`
-	ProductExternalID  string   `json:"productExternalID,omitempty"`
-	VariantExternalID  string   `json:"variantExternalID,omitempty"`
+	ProductExternalID  string   `json:"productExternalId,omitempty"`
+	VariantExternalID  string   `json:"variantExternalId,omitempty"`
 	VATCode            string   `json:"vatCode,omitempty"`
 	Ordered            int64    `json:"ordered"`
 	PriceGross         *float64 `json:"priceGross,omitempty"`

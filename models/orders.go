@@ -562,7 +562,7 @@ type OrderItem2 struct {
 type OrderItemType struct {
 	ID                string `json:"id,omitempty"`
 	ExternalID        string `json:"externalId,omitempty"`
-	ProductExternalID string `json:"productExternalID,omitempty"`
+	ProductExternalID string `json:"productExternalId,omitempty"`
 	VATCode           string `json:"vat_code,omitempty"`
 	// Ordered quantity
 	Quantity   string `json:"quantity,omitempty"`
@@ -655,7 +655,7 @@ type OrderType struct {
 	// Order delivery country specified as SO 3166-2, eg. DE, US, PL.
 	DeliveryCountry string `json:"deliveryCountry,omitempty"`
 	// Delivery point id used if carrier is able to handle pickup points (ex. DHL DE post number)
-	DeliveryPointID string `json:"deliveryPointID,omitempty"`
+	DeliveryPointID string `json:"deliveryPointId,omitempty"`
 	// Delivery point identifier used if carrier is able to handle pickup points
 	DeliveryPointName string `json:"deliveryPointName,omitempty"`
 	// Delivery point address
@@ -685,7 +685,7 @@ type OrderType struct {
 	// Billing address company name
 	BillingCompany string `json:"billingCompany,omitempty"`
 	// Billing Tax ID or VAT ID
-	BillingVATId string `json:"billingVatID,omitempty"`
+	BillingVATId string `json:"billingVatId,omitempty"`
 	// Billing address contact person first name
 	BillingFirstName string `json:"billingFirstName,omitempty"`
 	// Billing address contact person last name
@@ -720,7 +720,7 @@ type OrderType struct {
 	NumberOfPackages       string `json:"numberOfPackages,omitempty"`
 	DeliveryConfiguration  any    `json:"deliveryConfiguration,omitempty"`
 	// Payment transaction ID
-	PaymentTransactionID string              `json:"paymentTransactionID"`
+	PaymentTransactionID string              `json:"paymentTransactionId"`
 	CustomProperties     []*UnstructuredType `json:"customProperties"`
 	// Date when order should be send
 	ExecutionDueDate string `json:"executionDueDate"`
@@ -745,7 +745,7 @@ type PaymentItemRequest struct {
 	ClientOrderNumber    string `json:"clientOrderNumber,omitempty"`
 	PaymentStatus        string `json:"paymentStatus"`
 	PaymentDate          string `json:"paymentDate,omitempty"`
-	PaymentTransactionID string `json:"paymentTransactionID,omitempty"`
+	PaymentTransactionID string `json:"paymentTransactionId,omitempty"`
 	PaymentMethod        string `json:"paymentMethod,omitempty"`
 }
 
@@ -834,28 +834,31 @@ type TrackingNumbersRequest struct {
 // OrderReturnType is the request body for creating an order return
 // via POST /orderreturns.
 type OrderReturnType struct {
-	// OrderNumber is the source order number (required).
-	OrderNumber string `json:"orderNumber"`
+	// OrderNumber is the source order number. Either OrderNumber or
+	// ClientOrderNumber identifies the order being returned.
+	OrderNumber string `json:"order_number,omitempty"`
+	// ClientOrderNumber is the order number in the client's system.
+	ClientOrderNumber string `json:"client_order_number,omitempty"`
 	// ReturnType is the return type enum value (required).
-	ReturnType string `json:"returnType"`
+	ReturnType string `json:"return_type"`
 	// IsAccepted marks the return as accepted on creation.
-	IsAccepted bool   `json:"isAccepted"`
-	DepotID    *int64 `json:"depotId,omitempty"`
+	IsAccepted bool   `json:"is_accepted"`
+	DepotID    *int64 `json:"depot_id,omitempty"`
 	Carrier    string `json:"carrier,omitempty"`
 	// TrackingNumber is the return shipment tracking number.
-	TrackingNumber string `json:"trackingNumber,omitempty"`
-	ReturnReason   string `json:"returnReason,omitempty"`
+	TrackingNumber string `json:"tracking_number,omitempty"`
+	ReturnReason   string `json:"return_reason,omitempty"`
 	// DeliveryCountry is the ISO 3166-1 country code.
-	DeliveryCountry   string `json:"deliveryCountry,omitempty"`
-	DeliveryPostCode  string `json:"deliveryPostCode,omitempty"`
-	DeliveryCity      string `json:"deliveryCity,omitempty"`
-	DeliveryStreet    string `json:"deliveryStreet,omitempty"`
-	DeliveryCompany   string `json:"deliveryCompany,omitempty"`
-	DeliveryRecipient string `json:"deliveryRecipient,omitempty"`
+	DeliveryCountry   string `json:"delivery_country,omitempty"`
+	DeliveryPostCode  string `json:"delivery_post_code,omitempty"`
+	DeliveryCity      string `json:"delivery_city,omitempty"`
+	DeliveryStreet    string `json:"delivery_street,omitempty"`
+	DeliveryCompany   string `json:"delivery_company,omitempty"`
+	DeliveryRecipient string `json:"delivery_recipient,omitempty"`
 	// DeliveryPhone must be in E.164 format, e.g. "+48111222333".
-	DeliveryPhone    string         `json:"deliveryPhone,omitempty"`
-	DeliveryEmail    string         `json:"deliveryEmail,omitempty"`
-	CustomProperties map[string]any `json:"customProperties,omitempty"`
+	DeliveryPhone    string         `json:"delivery_phone,omitempty"`
+	DeliveryEmail    string         `json:"delivery_email,omitempty"`
+	CustomProperties map[string]any `json:"custom_properties,omitempty"`
 	// Items is the list of returned items (required, at least one).
 	Items []OrderReturnItemType `json:"items"`
 }
@@ -865,5 +868,5 @@ type OrderReturnItemType struct {
 	SKU      string `json:"sku"`
 	Quantity int64  `json:"quantity"`
 	// QuantityByCondition maps condition names to quantities; sum must equal Quantity.
-	QuantityByCondition map[string]int `json:"quantityByCondition"`
+	QuantityByCondition map[string]int `json:"quantity_by_condition"`
 }

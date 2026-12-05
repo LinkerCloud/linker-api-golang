@@ -1,0 +1,98 @@
+package models
+
+import (
+	"encoding/json"
+	"sort"
+	"testing"
+)
+
+// Request field names must match the server exactly: Symfony forms and the
+// JMS body converter match keys case-sensitively, and unknown keys are
+// silently dropped (allow_extra_fields). Expected names below are taken from
+// tim-integration (2026-12): PublicApiBundle/Form/OrderType.php,
+// PublicApiBundle/Form/OrderItemType.php, OrderBundle/Form/SupplierOrderItemType.php,
+// OrderBundle/Model/Request/OrderReturn/*.php (JMS snake_case naming) and
+// PaymentItemRequest (@SerializedName).
+
+func keysOf(t *testing.T, v any) map[string]json.RawMessage {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func requireKeys(t *testing.T, got map[string]json.RawMessage, want ...string) {
+	t.Helper()
+	for _, k := range want {
+		if _, ok := got[k]; !ok {
+			names := make([]string, 0, len(got))
+			for n := range got {
+				names = append(names, n)
+			}
+			sort.Strings(names)
+			t.Errorf("missing key %q; body has %v", k, names)
+		}
+	}
+}
+
+func TestWire_OrderTypeFieldNames(t *testing.T) {
+	got := keysOf(t, OrderType{
+		DeliveryPointID:      "PL-WAW01",
+		BillingVATId:         "PL1234567890",
+		PaymentTransactionID: "tx-1",
+	})
+	requireKeys(t, got, "deliveryPointId", "billingVatId", "paymentTransactionId")
+}
+
+func TestWire_OrderItemTypeFieldNames(t *testing.T) {
+	requireKeys(t, keysOf(t, OrderItemType{ProductExternalID: "p-1"}), "productExternalId")
+}
+
+func TestWire_SupplierOrderItemTypeFieldNames(t *testing.T) {
+	requireKeys(t, keysOf(t, SupplierOrderItemType{ProductExternalID: "p-1", VariantExternalID: "v-1"}),
+		"productExternalId", "variantExternalId")
+}
+
+func TestWire_PaymentItemRequestFieldNames(t *testing.T) {
+	requireKeys(t, keysOf(t, PaymentItemRequest{PaymentTransactionID: "tx-1"}), "paymentTransactionId")
+}
+
+func TestWire_OrderReturnTypeFieldNames(t *testing.T) {
+	depot := int64(7)
+	got := keysOf(t, OrderReturnType{
+		OrderNumber:       "N-1",
+		ClientOrderNumber: "C-1",
+		ReturnType:        "RETURN",
+		IsAccepted:        true,
+		DepotID:           &depot,
+		Carrier:           "dpd",
+		TrackingNumber:    "T-1",
+		ReturnReason:      "size",
+		DeliveryCountry:   "PL",
+		DeliveryPostCode:  "00-001",
+		DeliveryCity:      "Warszawa",
+		DeliveryStreet:    "Prosta 1",
+		DeliveryCompany:   "ACME",
+		DeliveryRecipient: "Jan Kowalski",
+		DeliveryPhone:     "+48111222333",
+		DeliveryEmail:     "jan@example.com",
+		CustomProperties:  map[string]any{"a": 1},
+		Items:             []OrderReturnItemType{{SKU: "S", Quantity: 1, QuantityByCondition: map[string]int{"new": 1}}},
+	})
+	requireKeys(t, got, "order_number", "client_order_number", "return_type", "is_accepted", "depot_id",
+		"carrier", "tracking_number", "return_reason", "delivery_country", "delivery_post_code",
+		"delivery_city", "delivery_street", "delivery_company", "delivery_recipient", "delivery_phone",
+		"delivery_email", "custom_properties", "items")
+
+	var items []map[string]json.RawMessage
+	if err := json.Unmarshal(got["items"], &items); err != nil {
+		t.Fatal(err)
+	}
+	requireKeys(t, items[0], "sku", "quantity", "quantity_by_condition")
+}
