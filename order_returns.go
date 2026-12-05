@@ -50,7 +50,7 @@ func (s *OrderReturnsService) Get(ctx context.Context, id string) (*models.Order
 }
 
 // Create creates a new order return.
-func (s *OrderReturnsService) Create(ctx context.Context, req models.OrderReturnType) (*models.OrderReturn, error) {
+func (s *OrderReturnsService) Create(ctx context.Context, req models.OrderReturnInput) (*models.OrderReturn, error) {
 	var result models.OrderReturn
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/orderreturns", nil, req, &result); err != nil {
 		return nil, err

@@ -120,8 +120,8 @@ type SupplierOrderItem struct {
 	ProductType                 string         `json:"product_type,omitempty"`
 }
 
-// SupplierOrderItemType is a Linker Cloud API resource.
-type SupplierOrderItemType struct {
+// SupplierOrderItemInput is a Linker Cloud API resource.
+type SupplierOrderItemInput struct {
 	ID                 string   `json:"id,omitempty"`
 	ExternalID         string   `json:"externalId,omitempty"`
 	ProductExternalID  string   `json:"productExternalId,omitempty"`
@@ -157,8 +157,8 @@ type SupplierOrderItemType struct {
 	IsFragile          string   `json:"isFragile,omitempty"`
 }
 
-// SupplierOrderType is a Linker Cloud API resource.
-type SupplierOrderType struct {
+// SupplierOrderInput is a Linker Cloud API resource.
+type SupplierOrderInput struct {
 	DepotID *int64 `json:"depotId,omitempty"`
 	// Order date, Y-m-d H:i:s
 	OrderDate string `json:"orderDate"`
@@ -176,8 +176,8 @@ type SupplierOrderType struct {
 	// Order comments
 	Comments string `json:"comments,omitempty"`
 	// Linker Supplier ID if existing
-	Supplier       int64         `json:"supplier,omitempty"`
-	SupplierObject *SupplierType `json:"supplierObject"`
+	Supplier       int64          `json:"supplier,omitempty"`
+	SupplierObject *SupplierInput `json:"supplierObject"`
 	// Is Inbound Order based on return?
 	IsReturn *bool `json:"isReturn,omitempty"`
 	// Order number in source system
@@ -189,7 +189,7 @@ type SupplierOrderType struct {
 	// Expected quantity of containers
 	NumberOfContainers string `json:"numberOfContainers,omitempty"`
 	// Order items
-	Items []*SupplierOrderItemType `json:"items"`
+	Items []*SupplierOrderItemInput `json:"items"`
 	// Custom properties
 	CustomProperties []*UnstructuredType `json:"customProperties"`
 	IsConsistent     string              `json:"isConsistent,omitempty"`
@@ -200,8 +200,8 @@ type SupplierOrderType struct {
 	SupplierID string `json:"supplierId,omitempty"`
 }
 
-// SupplierType is a Linker Cloud API resource.
-type SupplierType struct {
+// SupplierInput is the supplier embedded in a [SupplierOrderInput].
+type SupplierInput struct {
 	// Supplier ID in external system
 	ExternalID string `json:"externalId,omitempty"`
 	// Supplier code

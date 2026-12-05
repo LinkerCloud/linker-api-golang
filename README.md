@@ -38,7 +38,7 @@ orders, err := client.Orders.List(ctx, linkercloud.ListOrdersOptions{
 })
 
 // Create an order
-created, err := client.Orders.Create(ctx, models.OrderType{
+created, err := client.Orders.Create(ctx, models.OrderInput{
     ClientOrderNumber: "MY-SHOP-001",
     DeliveryEmail:     "customer@example.com",
     // ...
@@ -250,11 +250,11 @@ Model types in the [`models/`](models/) package were generated from the Linker C
 ## Known limitations
 
 - `Stock.UpdateProductStocks` with `PublishStocks` set fails with 500 because of a server bug; leave it nil.
-- `Orders.Patch` cannot clear a field or a collection: unset fields are omitted on purpose, because the server would apply them (see `models.OrderType`).
+- `Orders.Patch` cannot clear a field or a collection: unset fields are omitted on purpose, because the server would apply them (see `models.OrderInput`).
 - Status-history `Time` has had a fractional part since May 2026 (the server switched to microsecond timestamps); use `StatusHistoryEntry.At()` for a `time.Time`.
 - `SupplierOrders.Get` and `List` return the stored document, not the serialized entity that `Create` and `Update` return: some keys are spelled differently and numeric fields may hold the strings a client submitted. `models.SupplierOrder` decodes both shapes; numeric fields use `models.Number`, which also accepts numeric strings. The extra `delivery_documents` key of `Get` is not mapped.
 - Package `Status` in `ExternalDeliveryID` is a name (`"SENT"`) only from `Orders.Get` and `List`; other endpoints return the stored raw value (`8`, `"2"`, `"CREATED"`), hence `models.StringOrNumber`.
-- `SupplierOrderType.AutoNumber` cannot be sent: the server validates it as an integer but reads it as text, so every value fails validation.
+- `SupplierOrderInput.AutoNumber` cannot be sent: the server validates it as an integer but reads it as text, so every value fails validation.
 - `Products.Update` (PUT) clears every flag and collection that is not sent; only `Products.Create` on an existing SKU leaves unset fields alone.
 
 ## License

@@ -21,7 +21,7 @@ func TestIntegration_Write_Orders_CreateAndCancel(t *testing.T) {
 	// Use a unique client order number so test runs don't collide.
 	clientOrderNumber := fmt.Sprintf("GO-TEST-%d", time.Now().UnixMilli())
 
-	order := models.OrderType{
+	order := models.OrderInput{
 		ClientOrderNumber:    clientOrderNumber,
 		OrderDate:            time.Now().Format("2006-01-02 15:04:05"),
 		ExecutionDate:        time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
@@ -35,7 +35,7 @@ func TestIntegration_Write_Orders_CreateAndCancel(t *testing.T) {
 		Tags:                 []string{},
 		ValidationErrors:     []*models.UnstructuredType{},
 		CustomProperties:     []*models.UnstructuredType{},
-		Items: []*models.OrderItemType{
+		Items: []*models.OrderItemInput{
 			{
 				SKU:              "TEST-SKU",
 				Quantity:         "1",
@@ -75,7 +75,7 @@ func TestIntegration_Write_Products_CreateAndUpdate(t *testing.T) {
 
 	sku := fmt.Sprintf("GO-TEST-SKU-%d", time.Now().UnixMilli())
 
-	req := models.ProductType{
+	req := models.ProductInput{
 		Name:            "Go Integration Test Product",
 		SKU:             sku,
 		StorageUnits:    []*models.UnstructuredType{},
@@ -105,15 +105,15 @@ func TestIntegration_Write_SupplierOrders_Create(t *testing.T) {
 	client := newClient(t)
 	ctx := context.Background()
 
-	req := models.SupplierOrderType{
+	req := models.SupplierOrderInput{
 		ClientOrderNumber: fmt.Sprintf("GO-TEST-INBOUND-%d", time.Now().UnixMilli()),
 		OrderDate:         time.Now().Format("2006-01-02 15:04:05"),
 		ExecutionDate:     time.Now().Add(72 * time.Hour).Format("2006-01-02 15:04:05"),
 		PriceGross:        "0",
 		PriceNet:          "0",
 		Supplier:          0, // supplier ID — 0 may fail; test is best-effort
-		SupplierObject:    &models.SupplierType{},
-		Items:             []*models.SupplierOrderItemType{},
+		SupplierObject:    &models.SupplierInput{},
+		Items:             []*models.SupplierOrderItemInput{},
 		CustomProperties:  []*models.UnstructuredType{},
 	}
 

@@ -32,7 +32,7 @@ func main() {
 	client := linkercloud.New(baseURL, apiKey)
 	ctx := context.Background()
 
-	order := models.OrderType{
+	order := models.OrderInput{
 		ClientOrderNumber: "MY-SHOP-12345",
 		PaymentMethod:     "Bank transfer",
 		DeliveryRecipient: "Jane Doe",
@@ -41,7 +41,7 @@ func main() {
 		DeliveryCity:      "Warsaw",
 		DeliveryPostCode:  "00-001",
 		DeliveryCountry:   "PL",
-		Items: []*models.OrderItemType{
+		Items: []*models.OrderItemInput{
 			{
 				SKU:        "PRODUCT-SKU-001",
 				Quantity:   "2",

@@ -42,7 +42,7 @@ func requireKeys(t *testing.T, got map[string]json.RawMessage, want ...string) {
 }
 
 func TestWire_OrderTypeFieldNames(t *testing.T) {
-	got := keysOf(t, OrderType{
+	got := keysOf(t, OrderInput{
 		DeliveryPointID:      "PL-WAW01",
 		BillingVATId:         "PL1234567890",
 		PaymentTransactionID: "tx-1",
@@ -51,11 +51,11 @@ func TestWire_OrderTypeFieldNames(t *testing.T) {
 }
 
 func TestWire_OrderItemTypeFieldNames(t *testing.T) {
-	requireKeys(t, keysOf(t, OrderItemType{ProductExternalID: "p-1"}), "productExternalId")
+	requireKeys(t, keysOf(t, OrderItemInput{ProductExternalID: "p-1"}), "productExternalId")
 }
 
 func TestWire_SupplierOrderItemTypeFieldNames(t *testing.T) {
-	requireKeys(t, keysOf(t, SupplierOrderItemType{ProductExternalID: "p-1", VariantExternalID: "v-1"}),
+	requireKeys(t, keysOf(t, SupplierOrderItemInput{ProductExternalID: "p-1", VariantExternalID: "v-1"}),
 		"productExternalId", "variantExternalId")
 }
 
@@ -65,7 +65,7 @@ func TestWire_PaymentItemRequestFieldNames(t *testing.T) {
 
 func TestWire_OrderReturnTypeFieldNames(t *testing.T) {
 	depot := int64(7)
-	got := keysOf(t, OrderReturnType{
+	got := keysOf(t, OrderReturnInput{
 		OrderNumber:       "N-1",
 		ClientOrderNumber: "C-1",
 		ReturnType:        "RETURN",
@@ -83,7 +83,7 @@ func TestWire_OrderReturnTypeFieldNames(t *testing.T) {
 		DeliveryPhone:     "+48111222333",
 		DeliveryEmail:     "jan@example.com",
 		CustomProperties:  map[string]any{"a": 1},
-		Items:             []OrderReturnItemType{{SKU: "S", Quantity: 1, QuantityByCondition: map[string]int{"new": 1}}},
+		Items:             []OrderReturnItemInput{{SKU: "S", Quantity: 1, QuantityByCondition: map[string]int{"new": 1}}},
 	})
 	requireKeys(t, got, "order_number", "client_order_number", "return_type", "is_accepted", "depot_id",
 		"carrier", "tracking_number", "return_reason", "delivery_country", "delivery_post_code",
@@ -100,29 +100,29 @@ func TestWire_OrderReturnTypeFieldNames(t *testing.T) {
 // POST /products upserts by SKU with PATCH semantics; a null collection
 // would empty the stored one.
 func TestWire_ProductTypeOmitsUnsetCollections(t *testing.T) {
-	got := keysOf(t, ProductType{SKU: "S", Name: "N"})
+	got := keysOf(t, ProductInput{SKU: "S", Name: "N"})
 	for _, k := range []string{"storageUnits", "nameAliases", "images", "additionalCodes"} {
 		if _, ok := got[k]; ok {
 			t.Errorf("unset %s sent: %s", k, got[k])
 		}
 	}
-	requireKeys(t, keysOf(t, ProductType{Images: []string{"a.png"}}), "images")
+	requireKeys(t, keysOf(t, ProductInput{Images: []string{"a.png"}}), "images")
 }
 
 // Money fields are scalar MoneyType fields on the server: an object is
 // rejected with 400 ("expected to be text or number, array given").
 func TestWire_moneyFieldsAreScalars(t *testing.T) {
-	got := keysOf(t, OrderType{CodAmount: "23.32", ShipmentPrice: "4.50", ShipmentPriceNet: "3.66", Discount: "0"})
+	got := keysOf(t, OrderInput{CodAmount: "23.32", ShipmentPrice: "4.50", ShipmentPriceNet: "3.66", Discount: "0"})
 	for k, want := range map[string]string{"codAmount": `"23.32"`, "shipmentPrice": `"4.50"`, "shipmentPriceNet": `"3.66"`, "discount": `"0"`} {
 		if string(got[k]) != want {
 			t.Errorf("%s: got %s, want %s", k, got[k], want)
 		}
 	}
-	so := keysOf(t, SupplierOrderType{PriceGross: "100.00", PriceNet: "81.30"})
+	so := keysOf(t, SupplierOrderInput{PriceGross: "100.00", PriceNet: "81.30"})
 	if string(so["priceGross"]) != `"100.00"` || string(so["priceNet"]) != `"81.30"` {
 		t.Errorf("supplier order money: %s %s", so["priceGross"], so["priceNet"])
 	}
-	if _, ok := keysOf(t, SupplierOrderType{})["priceGross"]; ok {
+	if _, ok := keysOf(t, SupplierOrderInput{})["priceGross"]; ok {
 		t.Error("unset priceGross sent")
 	}
 }
@@ -130,13 +130,13 @@ func TestWire_moneyFieldsAreScalars(t *testing.T) {
 // POST /products on an existing SKU has PATCH semantics: a flag sent as
 // false clears it, so unset flags must not be sent.
 func TestWire_ProductTypeFlagsOnlyWhenSet(t *testing.T) {
-	got := keysOf(t, ProductType{SKU: "S"})
+	got := keysOf(t, ProductInput{SKU: "S"})
 	for _, k := range []string{"ignore_in_wms", "has_batch_number", "is_expirable", "is_fragile"} {
 		if _, ok := got[k]; ok {
 			t.Errorf("unset flag %s sent", k)
 		}
 	}
-	got = keysOf(t, ProductType{SKU: "S", IsExpirable: Bool(false), HasBatchNumber: Bool(true)})
+	got = keysOf(t, ProductInput{SKU: "S", IsExpirable: Bool(false), HasBatchNumber: Bool(true)})
 	if string(got["is_expirable"]) != "false" || string(got["has_batch_number"]) != "true" {
 		t.Errorf("explicit flags: %s %s", got["is_expirable"], got["has_batch_number"])
 	}

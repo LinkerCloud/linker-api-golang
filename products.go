@@ -40,7 +40,7 @@ func (s *ProductsService) List(ctx context.Context, opts ListProductsOptions) (*
 }
 
 // Create creates a new product.
-func (s *ProductsService) Create(ctx context.Context, req models.ProductType) (*models.Product, error) {
+func (s *ProductsService) Create(ctx context.Context, req models.ProductInput) (*models.Product, error) {
 	var result models.Product
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/products", nil, req, &result); err != nil {
 		return nil, err
@@ -49,7 +49,7 @@ func (s *ProductsService) Create(ctx context.Context, req models.ProductType) (*
 }
 
 // Update replaces an existing product identified by id.
-func (s *ProductsService) Update(ctx context.Context, id string, req models.ProductType) (*models.Product, error) {
+func (s *ProductsService) Update(ctx context.Context, id string, req models.ProductInput) (*models.Product, error) {
 	var result models.Product
 	path := fmt.Sprintf("/public-api/v1/products/%s", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {

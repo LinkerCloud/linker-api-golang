@@ -40,13 +40,13 @@ func ExampleOrdersService_List() {
 func ExampleOrdersService_Create() {
 	client := linkercloud.New("https://api-mycompany.linker.shop", "your-api-key")
 
-	created, err := client.Orders.Create(context.Background(), models.OrderType{
+	created, err := client.Orders.Create(context.Background(), models.OrderInput{
 		ClientOrderNumber: "MY-SHOP-001",
 		DeliveryEmail:     "customer@example.com",
 		OrderDate:         "2024-01-15 10:00:00",
 		ExecutionDate:     "2024-01-16 10:00:00",
 		ExecutionDueDate:  "2024-01-17 10:00:00",
-		Items: []*models.OrderItemType{
+		Items: []*models.OrderItemInput{
 			{SKU: "PRODUCT-001", Quantity: "2", PriceGross: "49.99"},
 		},
 	})

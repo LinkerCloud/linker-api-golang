@@ -29,7 +29,7 @@ func TestShipmentsService_Create(t *testing.T) {
 }
 
 func TestShipmentsService_CreatePackages(t *testing.T) {
-	want := []models.ParcelType{{TrackingNumber: "TRACK-001"}}
+	want := []models.Parcel{{TrackingNumber: "TRACK-001"}}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
@@ -37,7 +37,7 @@ func TestShipmentsService_CreatePackages(t *testing.T) {
 		testutil.RespondJSON(t, w, http.StatusCreated, want)
 	})
 
-	got, err := c.Shipments.CreatePackages(context.Background(), models.ShipmentType{})
+	got, err := c.Shipments.CreatePackages(context.Background(), models.CreatePackagesRequest{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

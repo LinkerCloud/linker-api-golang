@@ -16,7 +16,7 @@ func TestOrderAttachmentsService_Upload(t *testing.T) {
 		w.WriteHeader(http.StatusCreated)
 	})
 
-	if err := c.OrderAttachments.Upload(context.Background(), "order-1", models.AttachmentType{}); err != nil {
+	if err := c.OrderAttachments.Upload(context.Background(), "order-1", models.AttachmentUpload{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
@@ -64,7 +64,7 @@ func TestOrderAttachmentsService_PrintLabels(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	if err := c.OrderAttachments.PrintLabels(context.Background(), models.AttachmentPrintType{}); err != nil {
+	if err := c.OrderAttachments.PrintLabels(context.Background(), models.PrintLabelsRequest{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }

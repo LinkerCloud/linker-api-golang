@@ -21,8 +21,8 @@ type Attachment struct {
 	MetadataHash map[string]string `json:"metadata_hash,omitempty"`
 }
 
-// AttachmentPrintType is a Linker Cloud API resource.
-type AttachmentPrintType struct {
+// PrintLabelsRequest is the request body of OrderAttachmentsService.PrintLabels.
+type PrintLabelsRequest struct {
 	// Order number for identification
 	OrderNumber string `json:"orderNumber"`
 	// Attachment type
@@ -31,8 +31,8 @@ type AttachmentPrintType struct {
 	StationID string `json:"stationID"`
 }
 
-// AttachmentType is a Linker Cloud API resource.
-type AttachmentType struct {
+// AttachmentUpload is the request body of OrderAttachmentsService.Upload.
+type AttachmentUpload struct {
 	// Attachment type
 	Type string `json:"type"`
 	// File encoded as base64

@@ -57,8 +57,8 @@ func TestSupplierOrdersService_Create(t *testing.T) {
 	})
 
 	// The server returns the saved entity: booleans, numbers and a string
-	// internal_state that the old SupplierOrderType result could not decode.
-	got, err := c.SupplierOrders.Create(context.Background(), models.SupplierOrderType{ClientOrderNumber: "SYN-IN-1"})
+	// internal_state that the old request-type result could not decode.
+	got, err := c.SupplierOrders.Create(context.Background(), models.SupplierOrderInput{ClientOrderNumber: "SYN-IN-1"})
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}

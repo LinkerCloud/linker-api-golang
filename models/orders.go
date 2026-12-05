@@ -24,7 +24,7 @@ type AdditionalService struct {
 }
 
 // Customer is the customer object embedded in [Order] responses (camelCase JSON tags).
-// See [Customer2] for the snake_case variant returned by write operations.
+// See [OrderEntityCustomer] for the snake_case variant returned by write operations.
 type Customer struct {
 	ID         *int64 `json:"id,omitempty"`
 	ExternalID *int64 `json:"externalId,omitempty"`
@@ -41,27 +41,27 @@ type Customer struct {
 	Phone      string `json:"phone,omitempty"`
 }
 
-// Customer2 is the customer object embedded in [Order2] responses (snake_case JSON tags).
+// OrderEntityCustomer is the customer object embedded in [OrderEntity] responses (snake_case JSON tags).
 // See [Customer] for the camelCase variant returned by read operations.
-type Customer2 struct {
-	ID          string    `json:"id,omitempty"`
-	ExternalID  *int64    `json:"external_id,omitempty"`
-	DepotID     *int64    `json:"depot_id,omitempty"`
-	Code        string    `json:"code,omitempty"`
-	Name        string    `json:"name,omitempty"`
-	FullName    string    `json:"full_name,omitempty"`
-	Nip         string    `json:"nip,omitempty"`
-	Regon       string    `json:"regon,omitempty"`
-	PostCode    string    `json:"post_code,omitempty"`
-	City        string    `json:"city,omitempty"`
-	CountryCode string    `json:"country_code,omitempty"`
-	Street      string    `json:"street,omitempty"`
-	Email       string    `json:"email,omitempty"`
-	Phone       string    `json:"phone,omitempty"`
-	Orders      []*Order2 `json:"orders,omitempty"`
-	CreatedAt   string    `json:"created_at,omitempty"`
-	UpdatedAt   string    `json:"updated_at,omitempty"`
-	WMSId       string    `json:"wms_id,omitempty"`
+type OrderEntityCustomer struct {
+	ID          string         `json:"id,omitempty"`
+	ExternalID  *int64         `json:"external_id,omitempty"`
+	DepotID     *int64         `json:"depot_id,omitempty"`
+	Code        string         `json:"code,omitempty"`
+	Name        string         `json:"name,omitempty"`
+	FullName    string         `json:"full_name,omitempty"`
+	Nip         string         `json:"nip,omitempty"`
+	Regon       string         `json:"regon,omitempty"`
+	PostCode    string         `json:"post_code,omitempty"`
+	City        string         `json:"city,omitempty"`
+	CountryCode string         `json:"country_code,omitempty"`
+	Street      string         `json:"street,omitempty"`
+	Email       string         `json:"email,omitempty"`
+	Phone       string         `json:"phone,omitempty"`
+	Orders      []*OrderEntity `json:"orders,omitempty"`
+	CreatedAt   string         `json:"created_at,omitempty"`
+	UpdatedAt   string         `json:"updated_at,omitempty"`
+	WMSId       string         `json:"wms_id,omitempty"`
 }
 
 // DeliveryStatus is a Linker Cloud API resource.
@@ -86,8 +86,8 @@ type DeliveryStatus struct {
 	Country string `json:"country,omitempty"`
 }
 
-// ItemBatchNumberType is a Linker Cloud API resource.
-type ItemBatchNumberType struct {
+// BatchNumberInput is the batch number packed for a SKU (and the one requested), with its quantity, in a package request.
+type BatchNumberInput struct {
 	// SKU
 	SKU string `json:"sku,omitempty"`
 	// Quantity of the products
@@ -98,14 +98,14 @@ type ItemBatchNumberType struct {
 	RequestedBatchNumber string `json:"requestedBatchNumber,omitempty"`
 }
 
-// ItemType is a Linker Cloud API resource.
-type ItemType struct {
+// PackageItemInput is one item packed in a [PackageInput].
+type PackageItemInput struct {
 	// SKU of the product
 	SKU string `json:"sku,omitempty"`
 	// Quantity of the products
 	Quantity *int64 `json:"quantity,omitempty"`
 	// Batch numbers with quantities
-	BatchNumbers []*ItemBatchNumberType `json:"batchNumbers"`
+	BatchNumbers []*BatchNumberInput `json:"batchNumbers"`
 	// Serial numbers
 	SerialNumbers []*UnstructuredType `json:"serial_numbers"`
 }
@@ -113,7 +113,7 @@ type ItemType struct {
 // Order is the response type for GET /public-api/v1/orders (list) and
 // GET /public-api/v1/orders/{id} (get). Field names use camelCase JSON tags
 // matching the V1 list/get response format.
-// See [Order2] for the snake_case variant returned by write operations.
+// See [OrderEntity] for the snake_case variant returned by write operations.
 type Order struct {
 	ID                    string   `json:"id,omitempty"`
 	UUID                  string   `json:"uuid,omitempty"`
@@ -244,10 +244,10 @@ type Order struct {
 	CustomProperties any `json:"custom_properties,omitempty"`
 }
 
-// Order2 is the snake_case order entity. The server returns it from
+// OrderEntity is the snake_case order entity. The server returns it from
 // OrdersService.MarkPicked and the tracking-number endpoints; the other
 // order endpoints use [Order].
-type Order2 struct {
+type OrderEntity struct {
 	ID                    string   `json:"id,omitempty"`
 	UUID                  string   `json:"uuid,omitempty"`
 	ExternalID            string   `json:"external_id,omitempty"`
@@ -319,9 +319,9 @@ type Order2 struct {
 	Cod                          *bool                 `json:"cod,omitempty"`
 	CodAmount                    *float64              `json:"cod_amount,omitempty"`
 	CodAccountNumber             string                `json:"cod_account_number,omitempty"`
-	Items                        []*OrderItem2         `json:"items,omitempty"`
+	Items                        []*OrderEntityItem    `json:"items,omitempty"`
 	Tags                         []string              `json:"tags,omitempty"`
-	CustomerObject               *Customer2            `json:"customerObject,omitempty"`
+	CustomerObject               *OrderEntityCustomer  `json:"customerObject,omitempty"`
 	InternalState                string                `json:"internal_state,omitempty"`
 	ExternalDeliveryIds          []*ExternalDeliveryID `json:"external_delivery_ids,omitempty"`
 	ExternalDeliveryIdsCanceled  []*ExternalDeliveryID `json:"external_delivery_ids_canceled,omitempty"`
@@ -466,7 +466,7 @@ type OrderAttachment struct {
 }
 
 // OrderItem is the order line item as returned in [Order] (camelCase JSON tags).
-// See [OrderItem2] for the snake_case variant.
+// See [OrderEntityItem] for the snake_case variant.
 type OrderItem struct {
 	ID                       *int64   `json:"id,omitempty"`
 	ExternalID               string   `json:"externalId,omitempty"`
@@ -501,63 +501,63 @@ type OrderItem struct {
 	BatchNumbers             []any    `json:"batch_numbers,omitempty"`
 }
 
-// OrderItem2 is the order line item as returned in [Order2] (snake_case JSON tags).
+// OrderEntityItem is the order line item as returned in [OrderEntity] (snake_case JSON tags).
 // See [OrderItem] for the camelCase variant.
-type OrderItem2 struct {
-	ID                       *int64   `json:"id,omitempty"`
-	ExternalID               *int64   `json:"external_id,omitempty"`
-	ProductExternalID        *int64   `json:"product_external_id,omitempty"`
-	ProductVariantExternalID string   `json:"product_variant_external_id,omitempty"`
-	VATCode                  string   `json:"vat_code,omitempty"`
-	PriceGross               *float64 `json:"price_gross,omitempty"`
-	PriceNet                 *float64 `json:"price_net,omitempty"`
-	PriceNetAfterDiscount    *float64 `json:"price_net_after_discount,omitempty"`
-	PriceGrossAfterDiscount  *float64 `json:"price_gross_after_discount,omitempty"`
-	DiscountType             string   `json:"discount_type,omitempty"`
-	DiscountValue            *float64 `json:"discount_value,omitempty"`
-	Unit                     string   `json:"unit,omitempty"`
-	Quantity                 *float64 `json:"quantity,omitempty"`
-	SKU                      string   `json:"sku,omitempty"`
-	EAN                      string   `json:"ean,omitempty"`
-	Description              string   `json:"description,omitempty"`
-	AdditionalInfo           string   `json:"additional_info,omitempty"`
-	Weight                   *float64 `json:"weight,omitempty"`
-	WeightUnit               string   `json:"weight_unit,omitempty"`
-	Length                   *float64 `json:"length,omitempty"`
-	Width                    *float64 `json:"width,omitempty"`
-	Depth                    *float64 `json:"depth,omitempty"`
-	DimensionsUnit           string   `json:"dimensions_unit,omitempty"`
-	Origin                   string   `json:"origin,omitempty"`
-	SourceData               []any    `json:"source_data,omitempty"`
-	TagID                    string   `json:"tag_id,omitempty"`
-	ExpirationDates          []any    `json:"expiration_dates,omitempty"`
-	SerialNumbers            []any    `json:"serial_numbers,omitempty"`
-	LockCode                 string   `json:"lock_code,omitempty"`
-	BatchNumbers             []any    `json:"batch_numbers,omitempty"`
-	AuctionID                string   `json:"auction_id,omitempty"`
-	Carrier                  string   `json:"carrier,omitempty"`
-	Merchant                 string   `json:"merchant,omitempty"`
-	Fulfillments             []any    `json:"fulfillments,omitempty"`
-	CustomProperties         []any    `json:"custom_properties,omitempty"`
-	AvailableQuantity        *int64   `json:"available_quantity,omitempty"`
-	ProductKitSKU            string   `json:"product_kit_sku,omitempty"`
-	Order                    *Order2  `json:"order,omitempty"`
-	VariantExternalID        *int64   `json:"variant_external_id,omitempty"`
-	Ordered                  *int64   `json:"ordered,omitempty"`
-	Realized                 *int64   `json:"realized,omitempty"`
-	ToBook                   *int64   `json:"to_book,omitempty"`
-	ToAchieve                *int64   `json:"to_achieve,omitempty"`
-	Converter                *float64 `json:"converter,omitempty"`
-	Margin                   *float64 `json:"margin,omitempty"`
-	DispatchedQuantity       *int64   `json:"dispatched_quantity,omitempty"`
-	DispatchedLineValueNet   *float64 `json:"dispatched_line_value_net,omitempty"`
-	CreatedAt                string   `json:"created_at,omitempty"`
-	UpdatedAt                string   `json:"updated_at,omitempty"`
-	ProductObject            *Product `json:"product_object,omitempty"`
+type OrderEntityItem struct {
+	ID                       *int64       `json:"id,omitempty"`
+	ExternalID               *int64       `json:"external_id,omitempty"`
+	ProductExternalID        *int64       `json:"product_external_id,omitempty"`
+	ProductVariantExternalID string       `json:"product_variant_external_id,omitempty"`
+	VATCode                  string       `json:"vat_code,omitempty"`
+	PriceGross               *float64     `json:"price_gross,omitempty"`
+	PriceNet                 *float64     `json:"price_net,omitempty"`
+	PriceNetAfterDiscount    *float64     `json:"price_net_after_discount,omitempty"`
+	PriceGrossAfterDiscount  *float64     `json:"price_gross_after_discount,omitempty"`
+	DiscountType             string       `json:"discount_type,omitempty"`
+	DiscountValue            *float64     `json:"discount_value,omitempty"`
+	Unit                     string       `json:"unit,omitempty"`
+	Quantity                 *float64     `json:"quantity,omitempty"`
+	SKU                      string       `json:"sku,omitempty"`
+	EAN                      string       `json:"ean,omitempty"`
+	Description              string       `json:"description,omitempty"`
+	AdditionalInfo           string       `json:"additional_info,omitempty"`
+	Weight                   *float64     `json:"weight,omitempty"`
+	WeightUnit               string       `json:"weight_unit,omitempty"`
+	Length                   *float64     `json:"length,omitempty"`
+	Width                    *float64     `json:"width,omitempty"`
+	Depth                    *float64     `json:"depth,omitempty"`
+	DimensionsUnit           string       `json:"dimensions_unit,omitempty"`
+	Origin                   string       `json:"origin,omitempty"`
+	SourceData               []any        `json:"source_data,omitempty"`
+	TagID                    string       `json:"tag_id,omitempty"`
+	ExpirationDates          []any        `json:"expiration_dates,omitempty"`
+	SerialNumbers            []any        `json:"serial_numbers,omitempty"`
+	LockCode                 string       `json:"lock_code,omitempty"`
+	BatchNumbers             []any        `json:"batch_numbers,omitempty"`
+	AuctionID                string       `json:"auction_id,omitempty"`
+	Carrier                  string       `json:"carrier,omitempty"`
+	Merchant                 string       `json:"merchant,omitempty"`
+	Fulfillments             []any        `json:"fulfillments,omitempty"`
+	CustomProperties         []any        `json:"custom_properties,omitempty"`
+	AvailableQuantity        *int64       `json:"available_quantity,omitempty"`
+	ProductKitSKU            string       `json:"product_kit_sku,omitempty"`
+	Order                    *OrderEntity `json:"order,omitempty"`
+	VariantExternalID        *int64       `json:"variant_external_id,omitempty"`
+	Ordered                  *int64       `json:"ordered,omitempty"`
+	Realized                 *int64       `json:"realized,omitempty"`
+	ToBook                   *int64       `json:"to_book,omitempty"`
+	ToAchieve                *int64       `json:"to_achieve,omitempty"`
+	Converter                *float64     `json:"converter,omitempty"`
+	Margin                   *float64     `json:"margin,omitempty"`
+	DispatchedQuantity       *int64       `json:"dispatched_quantity,omitempty"`
+	DispatchedLineValueNet   *float64     `json:"dispatched_line_value_net,omitempty"`
+	CreatedAt                string       `json:"created_at,omitempty"`
+	UpdatedAt                string       `json:"updated_at,omitempty"`
+	ProductObject            *Product     `json:"product_object,omitempty"`
 }
 
-// OrderItemType is a Linker Cloud API resource.
-type OrderItemType struct {
+// OrderItemInput is a Linker Cloud API resource.
+type OrderItemInput struct {
 	ID                string `json:"id,omitempty"`
 	ExternalID        string `json:"externalId,omitempty"`
 	ProductExternalID string `json:"productExternalId,omitempty"`
@@ -620,14 +620,14 @@ type OrderReturn struct {
 	AcceptedAt             any    `json:"acceptedAt,omitempty"`
 }
 
-// OrderType is the request body for creating, updating and patching orders.
+// OrderInput is the request body for creating, updating and patching orders.
 //
 // Unset fields are omitted from the request body. This matters for
 // OrdersService.Patch: the server applies every key that is present, and a
 // null collection (items, tags, customProperties, validationErrors) empties
 // it. As a consequence Patch cannot clear a field or a collection; the server
 // ignores null scalars on PATCH anyway.
-type OrderType struct {
+type OrderInput struct {
 	// Order number in source system
 	ClientOrderNumber string `json:"clientOrderNumber,omitempty"`
 	// Order ID in source system
@@ -683,7 +683,7 @@ type OrderType struct {
 	// discount value
 	Discount string `json:"discount,omitempty"`
 	// Order items
-	Items []*OrderItemType `json:"items,omitempty"`
+	Items []*OrderItemInput `json:"items,omitempty"`
 	// Order total gross price
 	PriceGross string `json:"priceGross,omitempty"`
 	// Order total net price
@@ -855,9 +855,9 @@ type TrackingNumbersRequest struct {
 	PackedAt string `json:"packed_at,omitempty"`
 }
 
-// OrderReturnType is the request body for creating an order return
+// OrderReturnInput is the request body for creating an order return
 // via POST /orderreturns.
-type OrderReturnType struct {
+type OrderReturnInput struct {
 	// OrderNumber is the source order number. Either OrderNumber or
 	// ClientOrderNumber identifies the order being returned.
 	OrderNumber string `json:"order_number,omitempty"`
@@ -884,11 +884,11 @@ type OrderReturnType struct {
 	DeliveryEmail    string         `json:"delivery_email,omitempty"`
 	CustomProperties map[string]any `json:"custom_properties,omitempty"`
 	// Items is the list of returned items (required, at least one).
-	Items []OrderReturnItemType `json:"items"`
+	Items []OrderReturnItemInput `json:"items"`
 }
 
-// OrderReturnItemType is a single item in an order return request.
-type OrderReturnItemType struct {
+// OrderReturnItemInput is a single item in an order return request.
+type OrderReturnItemInput struct {
 	SKU      string `json:"sku"`
 	Quantity int64  `json:"quantity"`
 	// QuantityByCondition maps condition names to quantities; sum must equal Quantity.

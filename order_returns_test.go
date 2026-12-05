@@ -57,10 +57,10 @@ func TestOrderReturnsService_Create(t *testing.T) {
 		testutil.RespondJSON(t, w, http.StatusCreated, want)
 	})
 
-	got, err := c.OrderReturns.Create(context.Background(), models.OrderReturnType{
+	got, err := c.OrderReturns.Create(context.Background(), models.OrderReturnInput{
 		OrderNumber: "ORD-1",
 		ReturnType:  "RETURN",
-		Items: []models.OrderReturnItemType{
+		Items: []models.OrderReturnItemInput{
 			{SKU: "SKU-1", Quantity: 1, QuantityByCondition: map[string]int{"good": 1}},
 		},
 	})

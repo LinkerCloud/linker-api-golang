@@ -99,16 +99,16 @@ type Product struct {
 	MapIntegrationExternalID     []any                         `json:"map_integration_external_id,omitempty"`
 }
 
-// ProductType is the V1 request body for creating/updating a product
+// ProductInput is the V1 request body for creating/updating a product
 // via POST/PUT /public-api/v1/products.
-// See [ProductType2] for the V2 variant with additional fields.
+// See [ProductInputV2] for the V2 variant with additional fields.
 //
 // Products.Create updates the existing product in place when the SKU already
 // exists (PATCH semantics on the server). Unset collections are therefore
 // omitted so they don't wipe the stored ones, and the boolean flags are
 // pointers: nil leaves the flag unchanged, a pointer to false clears it.
 // Use [Bool] to build one.
-type ProductType struct {
+type ProductInput struct {
 	// Product name (required)
 	Name string `json:"name,omitempty"`
 	// SKU product code (required)
@@ -201,11 +201,11 @@ type ProductType struct {
 	MinimalStock string `json:"minimalStock,omitempty"`
 }
 
-// ProductType2 is the V2 request body for creating/updating a product
+// ProductInputV2 is the V2 request body for creating/updating a product
 // via POST/PUT /public-api/v2/products. It includes additional fields
 // (IntegrationClientName, VariantExternalID) not available in V1.
-// See [ProductType] for the V1 variant.
-type ProductType2 struct {
+// See [ProductInput] for the V1 variant.
+type ProductInputV2 struct {
 	// Product name (required)
 	Name string `json:"name,omitempty"`
 	// SKU product code (required)

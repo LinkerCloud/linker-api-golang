@@ -1,7 +1,7 @@
 package models
 
-// ParcelType is a Linker Cloud API resource.
-type ParcelType struct {
+// Parcel is a parcel created by ShipmentsService.CreatePackages.
+type Parcel struct {
 	// ID of the package
 	PackageID string `json:"packageId,omitempty"`
 	// ID of the parcel
@@ -18,8 +18,8 @@ type ParcelType struct {
 	WMSId *int64 `json:"wmsId,omitempty"`
 }
 
-// ShipmentPackageType is a Linker Cloud API resource.
-type ShipmentPackageType struct {
+// PackageInput is one package in a [CreatePackagesRequest].
+type PackageInput struct {
 	// Weight of the package
 	Weight *float64 `json:"weight,omitempty"`
 	// Delivery package type
@@ -33,7 +33,7 @@ type ShipmentPackageType struct {
 	// Wms ID
 	WMSId string `json:"wmsId,omitempty"`
 	// Products. Required, only if packOrder flag is set to true
-	Items []*ItemType `json:"items"`
+	Items []*PackageItemInput `json:"items"`
 }
 
 // CreateShipmentsRequest is the request body for POST /deliveries.
@@ -60,14 +60,14 @@ type CancelPackagesRequest struct {
 	PackIDs []string `json:"packIds,omitempty"`
 }
 
-// ShipmentType is a Linker Cloud API resource.
-type ShipmentType struct {
+// CreatePackagesRequest is the request body of ShipmentsService.CreatePackages.
+type CreatePackagesRequest struct {
 	// Order number
 	OrderNumber string `json:"orderNumber"`
 	// Collection of packages
-	Packages []*ShipmentPackageType `json:"packages"`
+	Packages []*PackageInput `json:"packages"`
 	// Batch numbers with quantities
-	BatchNumbers []*ItemBatchNumberType `json:"batchNumbers"`
+	BatchNumbers []*BatchNumberInput `json:"batchNumbers"`
 	// Format of the label that endpoint will return
 	LabelFormat string `json:"labelFormat,omitempty"`
 	// Set this to true if you want to pack the order

@@ -71,7 +71,7 @@ func TestDecode_availableTransitions(t *testing.T) {
 
 // Parcel wmsId is an integer on the server.
 func TestDecode_parcelWMSId(t *testing.T) {
-	var parcels []ParcelType
+	var parcels []Parcel
 	if err := json.Unmarshal([]byte(`[{"packageId":"P1","wmsId":123456},{"packageId":"P2"}]`), &parcels); err != nil {
 		t.Fatal(err)
 	}

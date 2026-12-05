@@ -16,13 +16,13 @@ type OrderAttachmentsService struct {
 }
 
 // Upload creates an attachment for the order identified by orderID.
-func (s *OrderAttachmentsService) Upload(ctx context.Context, orderID string, attachment models.AttachmentType) error {
+func (s *OrderAttachmentsService) Upload(ctx context.Context, orderID string, attachment models.AttachmentUpload) error {
 	path := fmt.Sprintf("/public-api/v1/orders/%s/orderattachments", url.PathEscape(orderID))
 	return s.client.doRequest(ctx, http.MethodPost, path, nil, attachment, nil)
 }
 
 // PrintLabels triggers printing of attachments for an order.
-func (s *OrderAttachmentsService) PrintLabels(ctx context.Context, req models.AttachmentPrintType) error {
+func (s *OrderAttachmentsService) PrintLabels(ctx context.Context, req models.PrintLabelsRequest) error {
 	return s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/orderattachments/prints", nil, req, nil)
 }
 

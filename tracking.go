@@ -17,8 +17,8 @@ type TrackingService struct {
 
 // SetTrackingNumber sets a single tracking number for the order identified by
 // orderID. The order is automatically transitioned to closed status.
-func (s *TrackingService) SetTrackingNumber(ctx context.Context, orderID string, req models.TrackingNumberRequest) (*models.Order2, error) {
-	var result models.Order2
+func (s *TrackingService) SetTrackingNumber(ctx context.Context, orderID string, req models.TrackingNumberRequest) (*models.OrderEntity, error) {
+	var result models.OrderEntity
 	path := fmt.Sprintf("/public-api/v1/orders/%s/trackingnumber", url.PathEscape(orderID))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {
 		return nil, err
@@ -28,8 +28,8 @@ func (s *TrackingService) SetTrackingNumber(ctx context.Context, orderID string,
 
 // SetTrackingNumbers sets multiple tracking numbers for the order identified
 // by orderID. The order is automatically transitioned to closed status.
-func (s *TrackingService) SetTrackingNumbers(ctx context.Context, orderID string, req models.TrackingNumbersRequest) (*models.Order2, error) {
-	var result models.Order2
+func (s *TrackingService) SetTrackingNumbers(ctx context.Context, orderID string, req models.TrackingNumbersRequest) (*models.OrderEntity, error) {
+	var result models.OrderEntity
 	path := fmt.Sprintf("/public-api/v1/orders/%s/trackingnumbers", url.PathEscape(orderID))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {
 		return nil, err

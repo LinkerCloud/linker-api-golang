@@ -51,7 +51,7 @@ func (s *SupplierOrdersService) Get(ctx context.Context, id string) (*models.Sup
 }
 
 // Create creates a new inbound (supplier) order and returns it.
-func (s *SupplierOrdersService) Create(ctx context.Context, req models.SupplierOrderType) (*models.SupplierOrder, error) {
+func (s *SupplierOrdersService) Create(ctx context.Context, req models.SupplierOrderInput) (*models.SupplierOrder, error) {
 	var result models.SupplierOrder
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/supplierorders", nil, req, &result); err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func (s *SupplierOrdersService) Create(ctx context.Context, req models.SupplierO
 }
 
 // Update replaces an existing supplier order identified by id and returns it.
-func (s *SupplierOrdersService) Update(ctx context.Context, id string, req models.SupplierOrderType) (*models.SupplierOrder, error) {
+func (s *SupplierOrdersService) Update(ctx context.Context, id string, req models.SupplierOrderInput) (*models.SupplierOrder, error) {
 	var result models.SupplierOrder
 	path := fmt.Sprintf("/public-api/v1/supplierorders/%s", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {

@@ -90,14 +90,14 @@ func TestOrdersService_List_withFilters(t *testing.T) {
 }
 
 func TestOrdersService_Create(t *testing.T) {
-	req := models.OrderType{ClientOrderNumber: "EXT-001"}
+	req := models.OrderInput{ClientOrderNumber: "EXT-001"}
 	want := models.Order{ID: "000000000000000000000009", Number: "EXT-001"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
 		testutil.AssertPath(t, r, "/public-api/v1/orders")
 
-		var body models.OrderType
+		var body models.OrderInput
 		testutil.DecodeBody(t, r, &body)
 		if body.ClientOrderNumber != req.ClientOrderNumber {
 			t.Errorf("clientOrderNumber: got %q, want %q", body.ClientOrderNumber, req.ClientOrderNumber)
@@ -183,9 +183,9 @@ func TestOrdersService_writeMethodsReturnGetShape(t *testing.T) {
 	})
 	ctx := context.Background()
 	for name, call := range map[string]func() (*models.Order, error){
-		"Create": func() (*models.Order, error) { return c.Orders.Create(ctx, models.OrderType{}) },
-		"Update": func() (*models.Order, error) { return c.Orders.Update(ctx, "1", models.OrderType{}) },
-		"Patch":  func() (*models.Order, error) { return c.Orders.Patch(ctx, "1", models.OrderType{}) },
+		"Create": func() (*models.Order, error) { return c.Orders.Create(ctx, models.OrderInput{}) },
+		"Update": func() (*models.Order, error) { return c.Orders.Update(ctx, "1", models.OrderInput{}) },
+		"Patch":  func() (*models.Order, error) { return c.Orders.Patch(ctx, "1", models.OrderInput{}) },
 	} {
 		o, err := call()
 		if err != nil {
@@ -200,7 +200,7 @@ func TestOrdersService_writeMethodsReturnGetShape(t *testing.T) {
 	}
 }
 
-// MarkPicked returns the snake_case entity (Order2).
+// MarkPicked returns the snake_case entity (OrderEntity).
 func TestOrdersService_MarkPicked_entityShape(t *testing.T) {
 	body := readFixture(t, "order_entity.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -258,7 +258,7 @@ func TestOrdersService_errorCases(t *testing.T) {
 
 // Ensure the JSON tags round-trip correctly for a key Order field.
 func TestOrderType_jsonRoundTrip(t *testing.T) {
-	orig := models.OrderType{
+	orig := models.OrderInput{
 		ClientOrderNumber: "TEST-123",
 	}
 	b, err := json.Marshal(orig)
@@ -266,7 +266,7 @@ func TestOrderType_jsonRoundTrip(t *testing.T) {
 		t.Fatalf("marshal: %v", err)
 	}
 
-	var decoded models.OrderType
+	var decoded models.OrderInput
 	if err := json.Unmarshal(b, &decoded); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
@@ -284,7 +284,7 @@ func TestOrdersService_Patch_sendsOnlySetFields(t *testing.T) {
 		testutil.DecodeBody(t, r, &raw)
 		testutil.RespondJSON(t, w, http.StatusCreated, map[string]any{})
 	})
-	if _, err := c.Orders.Patch(context.Background(), "1", models.OrderType{DeliveryCity: "Kraków"}); err != nil {
+	if _, err := c.Orders.Patch(context.Background(), "1", models.OrderInput{DeliveryCity: "Kraków"}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if len(raw) != 1 || string(raw["deliveryCity"]) != `"Kraków"` {
@@ -293,7 +293,7 @@ func TestOrdersService_Patch_sendsOnlySetFields(t *testing.T) {
 }
 
 func TestOrderItemType_omitsUnsetCollections(t *testing.T) {
-	b, err := json.Marshal(models.OrderItemType{SKU: "S"})
+	b, err := json.Marshal(models.OrderItemInput{SKU: "S"})
 	if err != nil {
 		t.Fatal(err)
 	}

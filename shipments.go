@@ -52,8 +52,8 @@ func (s *ShipmentsService) Create(ctx context.Context, req models.CreateShipment
 
 // CreatePackages creates shipments for a selected order by order number,
 // returning the created parcels.
-func (s *ShipmentsService) CreatePackages(ctx context.Context, req models.ShipmentType) ([]models.ParcelType, error) {
-	var result []models.ParcelType
+func (s *ShipmentsService) CreatePackages(ctx context.Context, req models.CreatePackagesRequest) ([]models.Parcel, error) {
+	var result []models.Parcel
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/deliveries/packages", nil, req, &result); err != nil {
 		return nil, err
 	}

@@ -28,14 +28,14 @@ func TestProductsService_List(t *testing.T) {
 }
 
 func TestProductsService_Create(t *testing.T) {
-	req := models.ProductType{SKU: "NEW-SKU"}
+	req := models.ProductInput{SKU: "NEW-SKU"}
 	want := models.Product{ID: "new-id", SKU: "NEW-SKU"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
 		testutil.AssertPath(t, r, "/public-api/v1/products")
 
-		var body models.ProductType
+		var body models.ProductInput
 		testutil.DecodeBody(t, r, &body)
 		if body.SKU != "NEW-SKU" {
 			t.Errorf("SKU: got %q, want %q", body.SKU, "NEW-SKU")
@@ -54,7 +54,7 @@ func TestProductsService_Create(t *testing.T) {
 }
 
 func TestProductsService_Update(t *testing.T) {
-	req := models.ProductType{SKU: "UPDATED-SKU"}
+	req := models.ProductInput{SKU: "UPDATED-SKU"}
 	want := models.Product{ID: "p1", SKU: "UPDATED-SKU"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -91,7 +91,7 @@ func TestProductsService_Update_notFound(t *testing.T) {
 		testutil.RespondError(w, http.StatusNotFound, "not found")
 	})
 
-	_, err := c.Products.Update(context.Background(), "nope", models.ProductType{})
+	_, err := c.Products.Update(context.Background(), "nope", models.ProductInput{})
 	if !IsNotFound(err) {
 		t.Fatalf("expected IsNotFound, got: %v", err)
 	}

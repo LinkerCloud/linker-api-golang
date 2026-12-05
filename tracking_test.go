@@ -10,7 +10,7 @@ import (
 )
 
 func TestTrackingService_SetTrackingNumber(t *testing.T) {
-	want := models.Order2{Number: "ord-1"}
+	want := models.OrderEntity{Number: "ord-1"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPut)
@@ -39,7 +39,7 @@ func TestTrackingService_SetTrackingNumber_notFound(t *testing.T) {
 }
 
 func TestTrackingService_SetTrackingNumbers(t *testing.T) {
-	want := models.Order2{Number: "ord-2"}
+	want := models.OrderEntity{Number: "ord-2"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPut)

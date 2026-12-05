@@ -6,30 +6,51 @@ Changes since `4e3ae1c` (March 2026). The library has no tagged releases yet; th
 
 ### Breaking changes
 
+Renamed types (the old names came from the OpenAPI generator; request bodies are now `…Input` or `…Request`, and the snake_case order entity is `OrderEntity`). There are no aliases for the old names.
+- `Order2` → `OrderEntity`
+- `OrderItem2` → `OrderEntityItem`
+- `Customer2` → `OrderEntityCustomer`
+- `OrderType` → `OrderInput`
+- `OrderItemType` → `OrderItemInput`
+- `OrderReturnType` → `OrderReturnInput`
+- `OrderReturnItemType` → `OrderReturnItemInput`
+- `SupplierOrderType` → `SupplierOrderInput`
+- `SupplierOrderItemType` → `SupplierOrderItemInput`
+- `SupplierType` → `SupplierInput`
+- `ProductType` → `ProductInput`
+- `ProductType2` → `ProductInputV2`
+- `ShipmentType` → `CreatePackagesRequest`
+- `ShipmentPackageType` → `PackageInput`
+- `ItemType` → `PackageItemInput`
+- `ItemBatchNumberType` → `BatchNumberInput`
+- `ParcelType` → `Parcel`
+- `AttachmentType` → `AttachmentUpload`
+- `AttachmentPrintType` → `PrintLabelsRequest`
+
 Orders
-- `Orders.Create`, `Update` and `Patch` return `*models.Order`, the same shape as `Orders.Get` (were `*models.Order2`, which decoded with an empty id).
-- `Orders.GetOriginalItems` returns `[]models.OrderItem2` (snake_case entity items; was `[]models.OrderItem`).
-- `models.Order2.ExternalID` is a `string`; `models.Order2.InternalState` and `Status` are strings. The types `models.InternalOrderState` and `models.OrderStatus` are removed.
-- Money fields of `models.OrderType` (`CodAmount`, `ShipmentPrice`, `ShipmentPriceNet`, `Discount`) and `models.SupplierOrderType` (`PriceGross`, `PriceNet`) are decimal strings such as `"23.32"`. `models.Money` is removed; the order currency is `CurrencySymbol`.
+- `Orders.Create`, `Update` and `Patch` return `*models.Order`, the same shape as `Orders.Get` (were the snake_case entity type, which decoded with an empty id).
+- `Orders.GetOriginalItems` returns `[]models.OrderEntityItem` (snake_case entity items; was `[]models.OrderItem`).
+- `models.OrderEntity.ExternalID` is a `string`; `models.OrderEntity.InternalState` and `Status` are strings. The types `models.InternalOrderState` and `models.OrderStatus` are removed.
+- Money fields of `models.OrderInput` (`CodAmount`, `ShipmentPrice`, `ShipmentPriceNet`, `Discount`) and `models.SupplierOrderInput` (`PriceGross`, `PriceNet`) are decimal strings such as `"23.32"`. `models.Money` is removed; the order currency is `CurrencySymbol`.
 - `models.MarkPickedRequest.PickedContainers` is a list of containers, each a list of `models.PickedItem`; `models.PickedContainer` is now `[]PickedItem`.
 - `models.StatusHistoryEntry.Time` is a `float64` (Unix seconds with fraction). Use `At()` for a `time.Time`.
 - `models.OrderTransitionsResponse.AvailableTransitions` is `[]*models.OrderTransitionItem`.
 - `models.OperatorsData.Extra` is a `models.JSONObject`.
 - `models.ExternalDeliveryID.Status` is a `models.StringOrNumber`: endpoints other than `Orders.Get`/`List` return the stored raw status, which can be a number.
-- `models.Order2` gains `ID` and `UUID`.
+- `models.OrderEntity` gains `ID` and `UUID`.
 
 Supplier orders
-- `SupplierOrders.Create` and `Update` return `*models.SupplierOrder` (were `*models.SupplierOrderType`).
+- `SupplierOrders.Create` and `Update` return `*models.SupplierOrder` (were the request type).
 - `SupplierOrders.Confirm` takes a `models.SupplierOrderConfirmation` and returns `*models.DeliveryDocument`.
 - `models.SupplierOrder.InternalState` is a `string`; `models.InternalSupplierOrderState` is removed.
 - Numeric fields of `models.SupplierOrder` (except `Supplier`, `DepotID`) and of `models.SupplierOrderItem` are `*models.Number`, because `Get` and `List` return stored strings such as `"2"` for orders submitted through the API.
 - `models.SupplierOrder.ExternalID` and `WMSId`, and `models.SupplierOrderItem.ExternalID`, `ProductExternalID` and `VariantExternalID` are `models.StringOrNumber`.
 
 Products, stock, shipments, packing
-- The boolean flags of `models.ProductType` are `*bool` (use `models.Bool`); unset flags are no longer sent as `false`.
+- The boolean flags of `models.ProductInput` are `*bool` (use `models.Bool`); unset flags are no longer sent as `false`.
 - `models.StockUpdateRequest.PublishStocks` is a `*bool`.
 - `models.CreateShipmentsResponse.Packages` is `[]*models.ExternalDeliveryID`.
-- `models.ParcelType.WMSId` is an `*int64`.
+- `models.Parcel.WMSId` is an `*int64`.
 - `Packing.GetContainers` returns `*Page[models.PackingContainer]` and `Packing.GetMaterials` `*Page[models.OrderMaterial]`; both models use the server's field names (snake_case, except the camelCase ones of `models.ContainerItem`).
 - `LabelFormat` constants are lower case (`"png"`, `"pdf"`, `"zpl"`).
 
