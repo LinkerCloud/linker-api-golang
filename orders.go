@@ -54,18 +54,20 @@ func (s *OrdersService) Get(ctx context.Context, id string) (*models.Order, erro
 	return &result, nil
 }
 
-// Create creates a new order and returns the created resource.
-func (s *OrdersService) Create(ctx context.Context, req models.OrderType) (*models.Order2, error) {
-	var result models.Order2
+// Create creates a new order and returns it in the same shape as [OrdersService.Get].
+func (s *OrdersService) Create(ctx context.Context, req models.OrderType) (*models.Order, error) {
+	var result models.Order
 	if err := s.client.doRequest(ctx, http.MethodPost, "/public-api/v1/orders", nil, req, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil
 }
 
-// Update replaces an existing order (full update).
-func (s *OrdersService) Update(ctx context.Context, id string, req models.OrderType) (*models.Order2, error) {
-	var result models.Order2
+// Update replaces an existing order (full update). Fields absent from req are
+// cleared on the server. It returns the order in the same shape as
+// [OrdersService.Get].
+func (s *OrdersService) Update(ctx context.Context, id string, req models.OrderType) (*models.Order, error) {
+	var result models.Order
 	path := fmt.Sprintf("/public-api/v1/orders/%s", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodPut, path, nil, req, &result); err != nil {
 		return nil, err
@@ -73,9 +75,10 @@ func (s *OrdersService) Update(ctx context.Context, id string, req models.OrderT
 	return &result, nil
 }
 
-// Patch partially updates an existing order.
-func (s *OrdersService) Patch(ctx context.Context, id string, req models.OrderType) (*models.Order2, error) {
-	var result models.Order2
+// Patch partially updates an existing order: only the fields set in req are
+// sent and changed. It returns the order in the same shape as [OrdersService.Get].
+func (s *OrdersService) Patch(ctx context.Context, id string, req models.OrderType) (*models.Order, error) {
+	var result models.Order
 	path := fmt.Sprintf("/public-api/v1/orders/%s", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodPatch, path, nil, req, &result); err != nil {
 		return nil, err
@@ -89,9 +92,11 @@ func (s *OrdersService) Cancel(ctx context.Context, id string) error {
 	return s.client.doRequest(ctx, http.MethodPut, path, nil, nil, nil)
 }
 
-// GetOriginalItems returns the original items for the order identified by id.
-func (s *OrdersService) GetOriginalItems(ctx context.Context, id string) ([]models.OrderItem, error) {
-	var result []models.OrderItem
+// GetOriginalItems returns the items of the order identified by id as they were
+// before product kits were exploded. The server returns them in the snake_case
+// entity shape, [models.OrderItem2].
+func (s *OrdersService) GetOriginalItems(ctx context.Context, id string) ([]models.OrderItem2, error) {
+	var result []models.OrderItem2
 	path := fmt.Sprintf("/public-api/v1/orders/%s/original/items", url.PathEscape(id))
 	if err := s.client.doRequest(ctx, http.MethodGet, path, nil, nil, &result); err != nil {
 		return nil, err

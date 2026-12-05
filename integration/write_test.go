@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	linkercloud "github.com/linkercloud/linker-api-golang"
 	"github.com/linkercloud/linker-api-golang/models"
 )
 
@@ -52,32 +51,18 @@ func TestIntegration_Write_Orders_CreateAndCancel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Orders.Create: %v", err)
 	}
-	t.Logf("created order: number=%s", created.Number)
+	t.Logf("created order: id=%s number=%s", created.ID, created.Number)
+	if created.ID == "" {
+		t.Fatal("Orders.Create returned no order id")
+	}
 
-	// Best-effort cancel — keeps the instance clean even if the test fails later.
-	// We need the internal order ID to cancel; fetch it via Get using the order number.
+	// Best-effort cancel, so the instance stays clean even if later checks fail.
 	t.Cleanup(func() {
-		orders, err := client.Orders.List(ctx, linkercloud.ListOrdersOptions{
-			Limit:   10,
-			Filters: map[string]string{"client_order_number": clientOrderNumber},
-		})
-		if err != nil {
-			t.Logf("cleanup: could not list orders to cancel %q: %v", clientOrderNumber, err)
-			return
+		if err := client.Orders.Cancel(ctx, created.ID); err != nil {
+			t.Logf("cleanup: cancel order %s: %v", created.ID, err)
+		} else {
+			t.Logf("cleanup: cancelled order %s", created.ID)
 		}
-		// Cancel only an exact match: never trust the filter to have been applied.
-		for _, o := range orders.Items {
-			if o.ClientOrderNumber != clientOrderNumber {
-				continue
-			}
-			if err := client.Orders.Cancel(ctx, o.ID); err != nil {
-				t.Logf("cleanup: cancel order %s: %v", o.ID, err)
-			} else {
-				t.Logf("cleanup: cancelled order %s", o.ID)
-			}
-			return
-		}
-		t.Logf("cleanup: order %q not found; cancel it by hand", clientOrderNumber)
 	})
 }
 

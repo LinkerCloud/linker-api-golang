@@ -81,13 +81,6 @@ type DeliveryStatus struct {
 	Country string `json:"country,omitempty"`
 }
 
-// InternalOrderState is a Linker Cloud API resource.
-type InternalOrderState struct {
-	Value string `json:"value,omitempty"`
-	Cache any    `json:"cache,omitempty"`
-	Name  string `json:"name,omitempty"`
-}
-
 // ItemBatchNumberType is a Linker Cloud API resource.
 type ItemBatchNumberType struct {
 	// SKU
@@ -251,8 +244,11 @@ type Order struct {
 // the V1 write response format. The Linker API returns different JSON
 // naming conventions for read vs write operations.
 // See [Order] for the camelCase variant returned by read operations.
+// Order2 is the snake_case order entity. The server returns it from
+// [OrdersService.MarkPicked] and the tracking-number endpoints; the other
+// order endpoints use [Order].
 type Order2 struct {
-	ExternalID            *int64   `json:"external_id,omitempty"`
+	ExternalID            string   `json:"external_id,omitempty"`
 	TagID                 string   `json:"tag_id,omitempty"`
 	AdditionalOrderNumber string   `json:"additional_order_number,omitempty"`
 	DepotID               *int64   `json:"depot_id,omitempty"`
@@ -324,7 +320,7 @@ type Order2 struct {
 	Items                        []*OrderItem2         `json:"items,omitempty"`
 	Tags                         []string              `json:"tags,omitempty"`
 	CustomerObject               *Customer2            `json:"customerObject,omitempty"`
-	InternalState                *InternalOrderState   `json:"internal_state,omitempty"`
+	InternalState                string                `json:"internal_state,omitempty"`
 	ExternalDeliveryIds          []*ExternalDeliveryID `json:"external_delivery_ids,omitempty"`
 	ExternalDeliveryIdsCanceled  []*ExternalDeliveryID `json:"external_delivery_ids_canceled,omitempty"`
 	IntegrationClientName        string                `json:"integration_client_name,omitempty"`
@@ -390,10 +386,10 @@ type Order2 struct {
 	BatchRealizationProgress      *float64 `json:"batch_realization_progress,omitempty"`
 	ExecutionDueDate              string   `json:"execution_due_date,omitempty"`
 	// CustomProperties is instance-specific custom fields (array or object).
-	CustomProperties any          `json:"custom_properties,omitempty"`
-	Priority         *int64       `json:"priority,omitempty"`
-	Type             *int64       `json:"type,omitempty"`
-	Status           *OrderStatus `json:"status,omitempty"`
+	CustomProperties any    `json:"custom_properties,omitempty"`
+	Priority         *int64 `json:"priority,omitempty"`
+	Type             *int64 `json:"type,omitempty"`
+	Status           string `json:"status,omitempty"`
 	// Jobs is the list of background jobs associated with this order.
 	Jobs                 []any         `json:"jobs,omitempty"`
 	CreatedAt            string        `json:"created_at,omitempty"`
@@ -609,13 +605,6 @@ type OrderReturn struct {
 	ReturnReason           string `json:"returnReason,omitempty"`
 	Accepted               *bool  `json:"accepted,omitempty"`
 	AcceptedAt             any    `json:"acceptedAt,omitempty"`
-}
-
-// OrderStatus is a Linker Cloud API resource.
-type OrderStatus struct {
-	Value string `json:"value,omitempty"`
-	Cache any    `json:"cache,omitempty"`
-	Name  string `json:"name,omitempty"`
 }
 
 // OrderType is the request body for creating, updating and patching orders.

@@ -1,0 +1,4 @@
+[
+  {"external_id": 17, "product_external_id": 900, "sku": "SKU-A", "quantity": 2, "price_gross": 12.3, "price_net": 10, "vat_code": "23"},
+  {"external_id": 18, "sku": "KIT-1", "quantity": 1, "price_gross": 50}
+]

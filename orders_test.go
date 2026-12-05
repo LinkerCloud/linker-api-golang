@@ -91,7 +91,7 @@ func TestOrdersService_List_withFilters(t *testing.T) {
 
 func TestOrdersService_Create(t *testing.T) {
 	req := models.OrderType{ClientOrderNumber: "EXT-001"}
-	want := models.Order2{Number: "EXT-001"}
+	want := models.Order{ID: "000000000000000000000009", Number: "EXT-001"}
 
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertMethod(t, r, http.MethodPost)
@@ -110,8 +110,8 @@ func TestOrdersService_Create(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got.Number != want.Number {
-		t.Errorf("Number: got %q, want %q", got.Number, want.Number)
+	if got.Number != want.Number || got.ID != want.ID {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
 
@@ -157,20 +157,68 @@ func TestOrdersService_ConfirmPicking(t *testing.T) {
 }
 
 func TestOrdersService_GetOriginalItems(t *testing.T) {
-	want := []models.OrderItem{{SKU: "SKU-A"}, {SKU: "SKU-B"}}
-
+	body := readFixture(t, "order_original_items.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		testutil.AssertPath(t, r, "/public-api/v1/orders/5/original/items")
-		testutil.RespondJSON(t, w, http.StatusOK, want)
+		w.Write(body)
 	})
 
 	got, err := c.Orders.GetOriginalItems(context.Background(), "5")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(got) != 2 {
-		t.Errorf("len: got %d, want 2", len(got))
+	if len(got) != 2 || got[0].SKU != "SKU-A" || got[0].PriceGross == nil || *got[0].PriceGross != 12.3 ||
+		got[0].VATCode != "23" || got[0].ExternalID == nil || *got[0].ExternalID != 17 {
+		t.Errorf("decoded items: %+v", got)
 	}
+}
+
+// Create, Update and Patch return the order in the camelCase shape of Get.
+func TestOrdersService_writeMethodsReturnGetShape(t *testing.T) {
+	body := readFixture(t, "order_get.json")
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+		w.Write(body)
+	})
+	ctx := context.Background()
+	for name, call := range map[string]func() (*models.Order, error){
+		"Create": func() (*models.Order, error) { return c.Orders.Create(ctx, models.OrderType{}) },
+		"Update": func() (*models.Order, error) { return c.Orders.Update(ctx, "1", models.OrderType{}) },
+		"Patch":  func() (*models.Order, error) { return c.Orders.Patch(ctx, "1", models.OrderType{}) },
+	} {
+		o, err := call()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if o.ID != "000000000000000000000001" || o.ClientOrderNumber != "SYN-1" {
+			t.Errorf("%s: id/clientOrderNumber not decoded: %+v", name, o)
+		}
+	}
+}
+
+// MarkPicked returns the snake_case entity (Order2).
+func TestOrdersService_MarkPicked_entityShape(t *testing.T) {
+	body := readFixture(t, "order_entity.json")
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		testutil.AssertPath(t, r, "/public-api/v1/order/picked")
+		w.Write(body)
+	})
+	o, err := c.Orders.MarkPicked(context.Background(), models.MarkPickedRequest{Number: "SYN-1"})
+	if err != nil {
+		t.Fatalf("MarkPicked: %v", err)
+	}
+	if o.ExternalID != "EXT-SYN-1" || o.InternalState != "PROCESSING" || o.Status != "NEW" || o.ClientOrderNumber != "SYN-1" {
+		t.Errorf("decoded entity: %+v", o)
+	}
+}
+
+func readFixture(t *testing.T, name string) []byte {
+	t.Helper()
+	b, err := os.ReadFile("models/testdata/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }
 
 func TestOrdersService_errorCases(t *testing.T) {
@@ -251,10 +299,7 @@ func TestOrderItemType_omitsUnsetCollections(t *testing.T) {
 // End to end with a server-shaped body: since 2026-05 the server sends
 // status-history time as a float; Orders.Get used to fail to decode.
 func TestOrdersService_Get_serverShapedOrder(t *testing.T) {
-	body, err := os.ReadFile("models/testdata/order_get.json")
-	if err != nil {
-		t.Fatal(err)
-	}
+	body := readFixture(t, "order_get.json")
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(body)
